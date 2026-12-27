@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 
 from ..schemas.agents import GeoTemporalOutput
-from ..services.geography import distance_km, mark_conflicts, primary
+from ..services.geography import distance_km, mark_conflicts, normalize_times, primary
 from ..tools.geocoding import GeocodingError, geocode
 from .base import AgentContext, AgentResult, relevant_passages, report_block, untrusted
 
@@ -62,6 +62,7 @@ def settle_places(points: list[dict], sources: dict[str, dict], unresolved: list
 
 
 def settle_times(times: list[dict], timezone: str | None, concerns: list[str]) -> dict:
+    times = normalize_times(times)
     spread = compare_times(times)
     conflict = spread is not None and spread > TIME_CONFLICT_MIN
     found = [f"{t['source_key'] or 'Report'}: \"{t['expression']}\" -> {t['normalized_local_time'] or 'too vague to normalize'}"

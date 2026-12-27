@@ -210,9 +210,11 @@ class WatchNodes:
         new = [s for s in state["sources"] if s["key"] in state["new_keys"]]
         earlier = await self.repo.earlier_statements(state["investigation_id"])
         items = await self._agent(state, lambda ctx: watch_agent.detect(state, new, earlier, ctx))
-        findings, dropped = materiality.proposed_findings(items, state["before"], state, set(state["new_keys"]), earlier, source_agent.quote_is_genuine)
+        findings, dropped, withheld = materiality.proposed_findings(items, state["before"], state, set(state["new_keys"]), earlier, source_agent.quote_is_genuine)
         if items:
             await self.repo.log(state, f"{len(findings)} new statement(s) kept, {dropped} discarded as repeated, unrelated or without a genuine quote")
+        if withheld:
+            await self.repo.log(state, f"Statements about who is accused or responsible were not added. Read them at the source: {', '.join(withheld)}", "warning")
         claims, evidence, added = list(state["claims"]), list(state["evidence"]), []
         for f in findings:
             if not f["material"] or len(claims) >= materiality.MAX_CLAIMS:

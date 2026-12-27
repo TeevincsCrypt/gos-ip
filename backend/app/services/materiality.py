@@ -7,7 +7,7 @@ import re
 from datetime import datetime
 
 from .assessment import CERTAINTY, RANK, WEIGHTS, tally
-from .geography import disagree, distance_km, event_time, primary, short_name, with_precision
+from .geography import disagree, distance_km, event_time, normalize_times, primary, short_name, with_precision
 
 TIME_CHANGE_MIN = 45
 MAX_CLAIMS = 12
@@ -15,6 +15,22 @@ MAX_CLAIMS = 12
 
 def _words(s: str) -> set[str]:
     return set(re.findall(r"\w{3,}", s.lower()))
+
+
+# Naming who is accused is for a person reading the source, never for an automatic alert.
+_ACCUSES = re.compile(r"\b(suspects?|suspected|accused|culprits?|perpetrators?|defendants?|arrest(s|ed)?|detained|charged|indict\w*|prosecut\w*|"
+                      r"guilty|convict\w*|arguid[oa]s?|liable|blamed?|responsible for)\b", re.I)
+_CASUALTY = re.compile(r"\b(kill|dead|die|death|fatal|injur|wound|casualt|victim|mort|muer|murier)\w*", re.I)
+
+
+def accuses(statement: str) -> bool:
+    return bool(_ACCUSES.search(statement))
+
+
+def known_figure(statement: str, quotes: list[str]) -> bool:
+    """A casualty figure that is already on record is not news, however it is worded."""
+    n = set(re.findall(r"\d+", statement))
+    return bool(n and _CASUALTY.search(statement)) and any(_CASUALTY.search(q) and n <= set(re.findall(r"\d+", q)) for q in quotes)
 
 
 def repeats(statement: str, known: list[str]) -> bool:
@@ -141,7 +157,9 @@ def location_findings(before: dict, after: dict, new_keys: set[str]) -> list[dic
 def timeline_findings(before: dict, after: dict, new_keys: set[str]) -> list[dict]:
     when = after["report"].get("reported_at")
     (old, _, old_hour), (new, _, new_hour) = (event_time(x.get("temporal"), when) for x in (before, after))
-    fresh = [t for t in (after.get("temporal") or {}).get("times", []) if t.get("source_key") in new_keys]
+    # Only statements precise enough to carry a date can have changed the timeline.
+    fresh = [t for t in normalize_times((after.get("temporal") or {}).get("times", []))
+             if t.get("source_key") in new_keys and re.match(r"\d{4}-\d\d-\d\d", t["normalized_local_time"] or "")]
     if not fresh:
         return []
     src = {s["key"]: s for s in after["sources"]}
@@ -171,18 +189,22 @@ def timeline_findings(before: dict, after: dict, new_keys: set[str]) -> list[dic
 
 
 def proposed_findings(items: list[dict], before: dict, after: dict, new_keys: set[str], earlier: list[str],
-                      genuine) -> tuple[list[dict], int]:
-    """(kept proposals, number discarded)."""
+                      genuine) -> tuple[list[dict], int, list[str]]:
+    """(kept proposals, number discarded, sources of withheld accusations)."""
     src = {s["key"]: s for s in after["sources"] if s["key"] in new_keys}
     known_groups = {s["independence_group"] for s in before["sources"]}
     known = [c["text"] for c in after["claims"]] + earlier
     baseline = datetime.fromisoformat(before["final_report"]["generated_at"]).replace(tzinfo=None)
     claim_keys = {c["key"] for c in after["claims"]}
-    out, dropped = [], 0
+    quotes = [e["quote"] for e in before["evidence"] if e.get("quote") and e.get("accepted") is not False]
+    out, dropped, withheld = [], 0, []
     for x in items:
         s = src.get(x["source_key"])
-        if not s or s["same_incident"] != "yes" or not genuine(x["quote"], f"{s['title']}\n{s['text']}") or repeats(x["statement"], known):
+        if not s or s["same_incident"] != "yes" or not genuine(x["quote"], f"{s['title']}\n{s['text']}") or repeats(x["statement"], known) or known_figure(x["statement"], quotes):
             dropped += 1
+            continue
+        if accuses(x["statement"]):
+            withheld.append(s["key"])
             continue
         known.append(x["statement"])
         category, when, w = x["category"], published(s), weight(s)
@@ -197,4 +219,4 @@ def proposed_findings(items: list[dict], before: dict, after: dict, new_keys: se
         out.append({"category": category, "claim_key": x["claim_key"] if x["claim_key"] in claim_keys else None,
                     "statement": x["statement"][:400], "quote": x["quote"], "source_keys": [s["key"]], "material": material,
                     "before": None, "after": None, "factors": factors, "sensitive": x["sensitive"]})
-    return out, dropped
+    return out, dropped, sorted(set(withheld))

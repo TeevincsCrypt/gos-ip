@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from app.services import geography as g
-from app.services.materiality import proposed_findings, repeats, settle_verdicts
+from app.services.materiality import proposed_findings, repeats, settle_verdicts, timeline_findings
 
 
 def p(lat, lon, kind, keys=("S1",), **k):
@@ -49,7 +49,7 @@ def test_old_news_is_not_called_a_development():
          "text": "An inquiry was opened in March.", "published_at": "2026-03-02", "dependency_reason": None}
     item = {"category": "DEVELOPMENT", "statement": "An inquiry was opened.", "source_key": "S2", "quote": "An inquiry was opened in March.",
             "claim_key": None, "significance": "major", "sensitive": False}
-    kept, dropped = proposed_findings([item, item], _state([]), _state([s]), {"S2"}, [], lambda q, t: q in t)
+    kept, dropped, _ = proposed_findings([item, item], _state([]), _state([s]), {"S2"}, [], lambda q, t: q in t)
     assert dropped == 1 and kept[0]["category"] == "NEW_INFORMATION" and "published before" in " ".join(kept[0]["factors"])
 
 
@@ -57,3 +57,39 @@ def test_a_verdict_cannot_move_without_new_evidence():
     old = {"C1": {"status": "PARTIALLY_CORROBORATED", "confidence": "LOW"}}
     before = {**_state([]), "verdicts": old}
     assert settle_verdicts(before, _state([]), {"C1": {"status": "CONTRADICTED", "confidence": "HIGH"}}) == old
+
+
+def _t(expression, value, key):
+    return {"expression": expression, "normalized_local_time": value, "source_key": key}
+
+
+def test_written_dates_and_bare_hours_are_understood():
+    """Taken from a live run: the model left out dates that were written in full."""
+    times = [_t("around 6:05 pm", "18:05", "S6"), _t("18:04 WEST", "18:04", "S9"), _t("3 September 2025", None, "S13"), _t("September 2025", None, "S18")]
+    assert [t["normalized_local_time"] for t in g.normalize_times(times)] == ["2025-09-03T18:05", "2025-09-03T18:04", "2025-09-03", None]
+    assert g.event_time({"times": times}, None) == (datetime(2025, 9, 3, 18, 4), "sources", True)
+    two_days = g.normalize_times([_t("18:04", "18:04", "S1"), _t("September 3, 2025", None, "S2"), _t("4th of September 2025", None, "S3")])
+    assert [t["normalized_local_time"] for t in two_days] == ["18:04", "2025-09-03", "2025-09-04"]  # which day is unknown, so it is not guessed
+    assert g.normalize_times([_t("31 February 2025", None, "S1")])[0]["normalized_local_time"] is None
+
+
+def test_a_known_date_is_not_announced_again():
+    src = {"source_type": "news", "same_incident": "yes", "page_retrieved": True, "dependency_reason": None, "published_at": None}
+    before = {**_state([{**src, "key": "S1", "independence_group": "S1"}]), "temporal": {"times": [_t("3 September 2025", None, "S1"), _t("18:04", "18:04", "S1")]}}
+    after = {**_state([*before["sources"], {**src, "key": "S2", "independence_group": "S2"}]),
+             "temporal": {"times": [*before["temporal"]["times"], _t("3 September 2025", "2025-09-03", "S2"), _t("September 2025", None, "S2")]}}
+    assert timeline_findings(before, after, {"S2"}) == []
+
+
+def test_accusations_are_withheld_and_known_death_tolls_are_not_news():
+    text = "The company was named as a suspect. In the crash 16 people died. The line will reopen in 2029."
+    s = {"key": "S2", "source_type": "news", "same_incident": "yes", "page_retrieved": True, "independence_group": "S2", "title": "T", "text": text,
+         "published_at": None, "dependency_reason": None}
+
+    def item(statement, quote):
+        return {"category": "NEW_INFORMATION", "statement": statement, "source_key": "S2", "quote": quote, "claim_key": None, "significance": "major", "sensitive": False}
+    before = {**_state([]), "evidence": [{"quote": "The accident killed 16 people."}]}
+    kept, dropped, withheld = proposed_findings(
+        [item("Carris has been named as a suspect.", "The company was named as a suspect."), item("The crash resulted in 16 fatalities.", "In the crash 16 people died."),
+         item("The line will reopen in 2029.", "The line will reopen in 2029.")], before, _state([s]), {"S2"}, [], lambda q, t: q in t)
+    assert [k["statement"] for k in kept] == ["The line will reopen in 2029."] and dropped == 1 and withheld == ["S2"]

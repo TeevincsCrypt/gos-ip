@@ -88,10 +88,47 @@ def location_status(points: list[dict]) -> str:
     return "AMBIGUOUS" if best.get("ambiguous") else with_precision(best)["level"]
 
 
+_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_MONTH = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+_DATES = ((re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH},?\s+(\d{{4}})\b", re.I), (3, 2, 1)),
+          (re.compile(rf"\b{_MONTH}\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I), (3, 1, 2)))
+
+
+def _written_date(text: str) -> str | None:
+    """The day in wording such as "3 September 2025". Nothing is guessed when the year is missing."""
+    for pattern, (y, m, d) in _DATES:
+        if hit := pattern.search(text or ""):
+            try:
+                return datetime(int(hit[y]), _MONTHS[hit[m][:3].lower()], int(hit[d])).date().isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def normalize_times(times: list[dict]) -> list[dict]:
+    """Repair what models often leave out: a date that is written in full, and the day of a bare "18:04".
+
+    A bare hour is given a day only when every dated statement names the same one.
+    """
+    out = []
+    for t in times:
+        value = t.get("normalized_local_time")
+        if not value and (day := _written_date(t.get("expression", ""))):
+            value = day
+        out.append({**t, "normalized_local_time": value})
+    days = {v[:10] for t in out if re.match(r"\d{4}-\d\d-\d\d", v := t["normalized_local_time"] or "")}
+    for t in out:
+        if re.fullmatch(r"\d\d:\d\d(:\d\d)?", t["normalized_local_time"] or ""):
+            day = _written_date(t.get("expression", "")) or (next(iter(days)) if len(days) == 1 else None)
+            if day:
+                t["normalized_local_time"] = f"{day}T{t['normalized_local_time']}"
+    return out
+
+
 def event_time(temporal: dict, reported_at: str | None) -> tuple[datetime | None, str | None, bool]:
     """(local time of the incident, basis, whether an hour is known). The date most sources give wins."""
     stated = []
-    for t in (temporal or {}).get("times", []):
+    for t in normalize_times((temporal or {}).get("times", [])):
         try:
             value = t.get("normalized_local_time") or ""
             stated.append((datetime.fromisoformat(value).replace(tzinfo=None), "T" in value, bool(t.get("source_key"))))
