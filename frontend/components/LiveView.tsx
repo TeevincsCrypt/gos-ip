@@ -62,7 +62,8 @@ export function LiveView({ live, reload }: { live: Live; reload: () => void }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
       <section className="min-w-0">
-        {active && <p className="mb-4 text-sm" role="status"><span className="text-muted">Current stage: </span>{words(inv.current_stage)}</p>}
+        {active && <p className="mb-4 text-sm" role="status"><span className="text-muted">Current stage: </span>{words(inv.current_stage)}
+          {events.at(-1)?.event_type === "rate_limit_wait" && <span className="block text-doubt">{events.at(-1)!.message}</span>}</p>}
         {(inv.status === "failed" || inv.status === "draft") && (
           <div className="mb-4 space-y-2">
             <Notice tone={inv.status === "failed" ? "contra" : "neutral"}>

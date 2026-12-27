@@ -15,7 +15,8 @@ using only the listed evidence.
 Sources with the same group value are one source. Missing evidence never makes a claim false; repetition never makes it true.
 Uploaded media has unverified provenance and cannot corroborate.
 First check each evidence line: list in misread_evidence_keys those whose quote is about something other than the claim,
-or does not support or contradict it as labelled. "No evidence was found for a rumour" does not contradict the rumour.
+or does not support or contradict it as labelled. "No evidence was found for a rumour" does not contradict the rumour,
+and an adjoining or more precise place does not contradict "near" a place.
 Those lines are discarded. Describe what each source says exactly; do not extend it. explanation: two or three plain sentences citing evidence keys such as E3. missing_evidence: at most 3 short items."""
 
 

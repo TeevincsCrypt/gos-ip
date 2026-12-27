@@ -4,6 +4,9 @@ import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { Place } from "@/lib/types";
 
+// The bundler cannot resolve the worker module, so it is copied to /public before each build.
+maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+
 /** Fictional demo places get a blank schematic, so they are never drawn onto real geography. */
 export default function MapView({ points, synthetic }: { points: Place[]; synthetic: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -16,16 +19,17 @@ export default function MapView({ points, synthetic }: { points: Place[]; synthe
         layers: synthetic ? [background] : [background, { id: "osm", type: "raster", source: "osm" }] },
     });
     const bounds = new maplibregl.LngLatBounds();
-    for (const p of points) {
+    for (const [i, p] of points.entries()) {
+      const above = i % 2 === 1; // alternate, so neighbouring labels do not cover each other
       const el = document.createElement("div");
       el.className = "flex flex-col items-center";
       const dot = document.createElement("span");
       dot.className = "size-3 rounded-full border-2 border-ink bg-doubt";
       const label = document.createElement("span");
-      label.className = "mt-1 max-w-40 bg-ink px-1.5 py-0.5 text-center text-xs text-paper";
+      label.className = "my-1 max-w-40 bg-ink px-1.5 py-0.5 text-center text-xs text-paper";
       label.textContent = p.name;
-      el.append(dot, label);
-      new maplibregl.Marker({ element: el, anchor: "top" }).setLngLat([p.longitude, p.latitude])
+      el.append(...(above ? [label, dot] : [dot, label]));
+      new maplibregl.Marker({ element: el, anchor: above ? "bottom" : "top" }).setLngLat([p.longitude, p.latitude])
         .setPopup(new maplibregl.Popup({ offset: 12 }).setText(`${p.name}: ${p.status}`)).addTo(map);
       bounds.extend([p.longitude, p.latitude]);
     }

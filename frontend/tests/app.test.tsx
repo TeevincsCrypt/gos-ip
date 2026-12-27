@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { layout } from "@/components/GraphView";
+import { focus, layout } from "@/components/GraphView";
 import { LiveView } from "@/components/LiveView";
 import { NewInvestigationForm } from "@/components/NewInvestigationForm";
 import { ReviewPanel } from "@/components/ReportView";
@@ -77,7 +77,7 @@ test("graph layout keeps every record and labels relations", () => {
   const g = layout({ nodes: [{ id: "C1", kind: "claim", label: "a", data: { status: "CONFLICTING" } }, { id: "S1", kind: "source", label: "b", data: {} }, { id: "S2", kind: "source", label: "c", data: {} }],
     edges: [{ id: "1", source: "C1", target: "S1", relation: "supports", label: "q" }, { id: "2", source: "C1", target: "S2", relation: "contradicts", label: "q" }, { id: "3", source: "S2", target: "S1", relation: "duplicates", label: "" }] });
   expect(g.nodes).toHaveLength(3);
-  expect(g.edges.map((e) => e.label)).toEqual(["supports", "contradicts", "copy of"]);
+  expect(focus(g, "C1").edges.map((e) => e.label)).toEqual(["supports", "contradicts", undefined]);
   expect(g.nodes[1].position).not.toEqual(g.nodes[2].position);
 });
 

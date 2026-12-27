@@ -1,6 +1,7 @@
 """Groq access: strict structured output, bounded repair, rate-limit handling, usage accounting."""
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TypeVar
 
@@ -30,6 +31,7 @@ class Usage:
     completion_tokens: int = 0
     models: list[str] = field(default_factory=list)
     repairs: int = 0
+    on_wait: Callable[[str], Awaitable[None]] | None = None  # told about long rate-limit waits
 
     def add(self, model: str, usage) -> None:
         if usage:
@@ -90,6 +92,8 @@ class GroqLLM:
                     log.warning("%s: switching to %s", last, alt)
                     model = alt
                 else:
+                    if usage.on_wait and wait >= 5:
+                        await usage.on_wait(f"waiting {wait:.0f} s for Groq's per-minute token limit")
                     await asyncio.sleep(wait + 0.5)
             except groq.BadRequestError as e:
                 last = f"Groq rejected the request: {str(e)[:300]}"

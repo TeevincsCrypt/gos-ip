@@ -1,6 +1,5 @@
 "use client";
 import "@xyflow/react/dist/style.css";
-import dagre from "@dagrejs/dagre";
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { useMemo, useState } from "react";
 import { claimStatus, confidenceLabel, safeUrl, toneColor, when, words } from "@/lib/labels";
@@ -27,23 +26,55 @@ function Card({ data, selected }: NodeProps<Node<{ node: GraphNode }>>) {
       <div className="text-xs" style={{ color: accent(n) }}>{n.kind === "claim" ? `${n.id}: ${claimStatus[n.data.status as ClaimStatus].label}` : n.kind === "source" ? `${n.id}: ${n.data.publisher}` : KIND[n.kind]}</div>
       <div className="mt-0.5 line-clamp-2 text-sm leading-snug text-paper">{n.label}</div>
       <Handle type="source" position={Position.Right} className="!border-0 !bg-transparent" />
+      <Handle type="source" id="side" position={Position.Right} className="!border-0 !bg-transparent" />
     </div>
   );
 }
 const nodeTypes = { card: Card };
 
+const COLUMN: Record<GraphNode["kind"], number> = { report: 0, incident: 0, challenge: 0, place: 0, claim: 1, source: 2, media: 2, missing: 2 };
+const LEFT_ORDER = ["report", "incident", "challenge", "place"];
+
+/** Three columns: what bears on the claims, the claims, and the evidence. Rows follow their neighbours to limit crossings. */
 export function layout(g: EvidenceGraph): { nodes: Node[]; edges: Edge[] } {
-  const d = new dagre.graphlib.Graph({ multigraph: true }).setGraph({ rankdir: "LR", ranksep: 110, nodesep: 22 }).setDefaultEdgeLabel(() => ({}));
-  g.nodes.forEach((n) => d.setNode(n.id, { width: W, height: H }));
-  g.edges.filter((e) => e.relation !== "duplicates").forEach((e) => d.setEdge(e.source, e.target, {}, e.id));
-  dagre.layout(d);
+  const kind = new Map(g.nodes.map((n) => [n.id, n.kind]));
+  const claims = g.nodes.filter((n) => n.kind === "claim");
+  const row = new Map(claims.map((n, i) => [n.id, i]));
+  const pull = (n: GraphNode) => {
+    const near = g.edges.flatMap((e) => (e.source === n.id ? [e.target] : e.target === n.id ? [e.source] : [])).map((x) => row.get(x)).filter((x) => x !== undefined);
+    return near.length ? near.reduce((a, b) => a + b, 0) / near.length : claims.length;
+  };
+  const left = g.nodes.filter((n) => COLUMN[n.kind] === 0).sort((a, b) => LEFT_ORDER.indexOf(a.kind) - LEFT_ORDER.indexOf(b.kind) || pull(a) - pull(b));
+  const right = g.nodes.filter((n) => COLUMN[n.kind] === 2).sort((a, b) => pull(a) - pull(b));
+  const columns = [left, claims, right];
+  const height = Math.max(...columns.map((c) => c.length)) * (H + 20);
   return {
-    nodes: g.nodes.map((n) => { const p = d.node(n.id); return { id: n.id, type: "card", data: { node: n }, position: { x: p.x - W / 2, y: p.y - H / 2 }, ariaLabel: `${KIND[n.kind]}: ${n.label}` }; }),
-    edges: g.edges.map((e) => { const s = EDGE[e.relation] ?? { color: "#3b4d69" }; return {
-      id: e.id, source: e.source, target: e.target, label: s.text, style: { stroke: s.color, strokeWidth: 1.5, strokeDasharray: s.dash },
-      labelStyle: { fill: s.color, fontSize: 11 }, labelBgStyle: { fill: "#0d1624" }, markerEnd: { type: MarkerType.ArrowClosed, color: s.color } }; }),
+    nodes: columns.flatMap((c, x) => c.map((n, i) => ({ id: n.id, type: "card", data: { node: n }, ariaLabel: `${KIND[n.kind]}: ${n.label}`,
+      position: { x: x * (W + 170), y: (height / c.length) * (i + 0.5) - H / 2 } }))),
+    edges: g.edges.map((e) => {
+      const s = EDGE[e.relation] ?? { color: "#3b4d69" };
+      // Objections and places sit left of the claim they bear on.
+      const flip = COLUMN[kind.get(e.target)!] < COLUMN[kind.get(e.source)!];
+      return { id: e.id, source: flip ? e.target : e.source, target: flip ? e.source : e.target, data: { text: s.text },
+        style: { stroke: s.color, strokeWidth: 1.5, strokeDasharray: s.dash }, labelStyle: { fill: s.color, fontSize: 12 }, labelBgStyle: { fill: "#0d1624" },
+        ...(COLUMN[kind.get(e.target)!] === COLUMN[kind.get(e.source)!] ? { sourceHandle: "side", type: "smoothstep" } : {}),
+        markerEnd: { type: MarkerType.ArrowClosed, color: s.color } };
+    }),
   };
 }
+
+/** With a selection, connected records stay bright and only their edges are labelled. */
+export function focus(flow: { nodes: Node[]; edges: Edge[] }, selected: string | null) {
+  if (!selected) return flow;
+  const near = new Set([selected, ...flow.edges.filter((e) => e.source === selected || e.target === selected).flatMap((e) => [e.source, e.target])]);
+  return {
+    nodes: flow.nodes.map((n) => ({ ...n, selected: n.id === selected, style: { opacity: near.has(n.id) ? 1 : 0.3 } })),
+    edges: flow.edges.map((e) => { const on = e.source === selected || e.target === selected;
+      return { ...e, label: on ? (e.data?.text as string | undefined) : undefined, style: { ...e.style, opacity: on ? 1 : 0.1 } }; }),
+  };
+}
+
+const LEGEND = [["Supports", toneColor.support], ["Contradicts", toneColor.contra], ["Objection, copy or missing evidence", toneColor.doubt]];
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x) : []);
@@ -78,14 +109,18 @@ export default function GraphView({ id, refreshKey }: { id: string; refreshKey: 
   const { data, error } = useLoad<EvidenceGraph>(`/investigations/${id}/graph?v=${encodeURIComponent(refreshKey)}`);
   const [selected, setSelected] = useState<string | null>(null);
   const flow = useMemo(() => (data ? layout(data) : null), [data]);
+  const shown = useMemo(() => (flow ? focus(flow, selected) : null), [flow, selected]);
   if (error) return <Notice tone="contra">{error}</Notice>;
   if (!data || !flow) return <Loading what="the evidence graph" />;
   if (data.nodes.length < 3) return <Notice>The graph fills in as the agents record claims and evidence.</Notice>;
   const node = data.nodes.find((n) => n.id === selected);
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-soft lg:col-span-2">
+        {LEGEND.map(([label, color]) => <li key={label} className="flex items-center gap-2"><span className="h-0.5 w-5" style={{ background: color }} aria-hidden />{label}</li>)}
+      </ul>
       <div className="panel h-[70vh] min-h-96 overflow-hidden">
-        <ReactFlow nodes={flow.nodes.map((n) => ({ ...n, selected: n.id === selected }))} edges={flow.edges} nodeTypes={nodeTypes} className="dark" fitView minZoom={0.15}
+        <ReactFlow nodes={shown!.nodes} edges={shown!.edges} nodeTypes={nodeTypes} className="dark" fitView minZoom={0.15}
           nodesDraggable={false} nodesConnectable={false} onNodeClick={(_, n) => setSelected(n.id)} onPaneClick={() => setSelected(null)}>
           <Background color="#22314a" gap={28} /><Controls showInteractive={false} />
         </ReactFlow>

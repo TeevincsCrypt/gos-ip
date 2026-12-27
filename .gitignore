@@ -8,3 +8,4 @@ node_modules/
 .next/
 backend/uploads/
 *.tsbuildinfo
+frontend/public/maplibre/

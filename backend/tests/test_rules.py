@@ -179,6 +179,20 @@ async def test_malformed_output_is_never_accepted():
         await _groq(lambda r: _reply("{}")).structured(A.SearchPlan, "s", "u", Usage())
 
 
+async def test_rate_limit_wait_is_announced_and_retried(monkeypatch):
+    slept, told = [], []
+
+    async def sleep(s):
+        slept.append(s)
+
+    async def on_wait(text):
+        told.append(text)
+    monkeypatch.setattr("app.services.llm.asyncio.sleep", sleep)
+    replies = iter([httpx.Response(429, headers={"retry-after": "12"}, json={"error": {}}), _reply('{"queries": []}')])
+    await _groq(lambda r: next(replies)).structured(A.SearchPlan, "s", "u", Usage(on_wait=on_wait))
+    assert slept == [12.5] and "12 s" in told[0]
+
+
 async def test_daily_rate_limit_switches_model():
     main = get_settings().groq_model
 

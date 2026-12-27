@@ -7,7 +7,8 @@ from .base import AgentContext, AgentResult, relevant_passages, report_block, un
 
 SYSTEM = """You are the Geo-Temporal Agent of an incident investigation system.
 List where and when the incident is said to have happened, according to the report and each source.
-- places: only places given as the incident's location, not places mentioned in passing. Every source that
+- places: only places given as the incident's location, not places mentioned in
+  passing and never a place where the source says nothing happened. Every source that
   locates the incident needs its own entry with its own source_key, even when sources agree; the report needs one with null.
   geocoding_query: the place name plus its city and country when known. source_key: the source, or null for the report.
 - times: only statements about when the incident itself happened, not responses or publication.

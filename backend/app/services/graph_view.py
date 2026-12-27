@@ -43,7 +43,8 @@ def build(inv: dict, f: dict) -> dict:
         if e["media_id"] and e["media_id"] not in media:
             continue
         edge(claim_key[e["claim_id"]], target, e["relationship"], e["quote"] or e["description"])
-    for i, ch in enumerate(f["challenges"]):
+    last = max((c["iteration"] for c in f["challenges"]), default=0)
+    for i, ch in enumerate(c for c in f["challenges"] if c["iteration"] == last):
         node(f"challenge-{i}", "challenge", ch["challenge"], reasoning=ch["supporting_reasoning"], round=ch["iteration"] + 1,
              missing=[ch["missing_evidence"]] if ch["missing_evidence"] else [], recommendation=ch["recommendation"],
              agent="Adversarial Reviewer")

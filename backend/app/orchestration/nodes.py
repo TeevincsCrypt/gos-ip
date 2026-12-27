@@ -34,6 +34,10 @@ class Nodes:
         inv = await self._stage(state, stage)
         run_id = await self.repo.start_run(inv, name, stage, state.get("iteration", 0), input_summary)
         ctx = AgentContext(self.llm, self.settings)
+
+        async def on_wait(text: str) -> None:
+            await self.repo.add_event(inv, "rate_limit_wait", f"{name}: {text}", agent=name)
+        ctx.usage.on_wait = on_wait
         error, attempts = "", 0
 
         def stats() -> dict:
