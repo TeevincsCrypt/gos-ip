@@ -26,3 +26,7 @@ The files are in `backend/app/demo`. They hold inputs only. Search runs over thi
 6. **2:15 Evidence graph.** Click a contradicted claim, then its source.
 7. **2:40 Human review.** Approve the report.
 8. **2:50 Close.** LangGraph checkpoints, Groq models, and what the system does not claim.
+
+## A real case to show as well
+
+The public record of the Lisbon funicular crash of 3 September 2025 makes a good live example. Submit a report that says "more than thirty people died". In a test run on 27 December 2026, the agents found real coverage, corroborated the crash, and marked the death toll as contradicted by sources reporting 15 to 17 deaths. Live results change with what the search returns.

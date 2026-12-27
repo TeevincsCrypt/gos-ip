@@ -1,4 +1,5 @@
 """Agent 3. The model reads places and times; geocoding, distances and conflicts are computed."""
+import re
 from datetime import datetime
 
 from ..schemas.agents import GeoTemporalOutput
@@ -26,6 +27,8 @@ def compare_times(times: list[dict]) -> int | None:
     parsed = []
     for t in times:
         try:
+            if "T" not in t["normalized_local_time"]:
+                continue
             parsed.append(datetime.fromisoformat(t["normalized_local_time"]).replace(tzinfo=None))
         except (TypeError, ValueError):
             continue
@@ -81,6 +84,10 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
 
     span = max((distance_km(a, b) for a in points for b in points), default=0.0)
     times = [t.model_dump() for t in out.times if not t.source_key or t.source_key in sources]
+    for t in times:  # a bare date comes back as midnight; that is not a stated hour
+        day, _, hour = (t["normalized_local_time"] or "").partition("T")
+        if hour.startswith("00:00") and not re.search(r"midnight|00:00|12(:00)? ?a\.?m", t["expression"], re.I):
+            t["normalized_local_time"] = day
     spread = compare_times(times)
     geo_f = [f"{x['name']}: {x['status']}" + (f" ({', '.join(x['source_keys'])})" if x["source_keys"] else "")
              for x in points]

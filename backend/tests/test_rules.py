@@ -116,6 +116,7 @@ def test_time_spread():
     assert compare_times([{"normalized_local_time": "2026-11-14T14:20"}, {"normalized_local_time": "2026-11-14T16:05:00"},
                           {"normalized_local_time": None}]) == 105
     assert compare_times([{"normalized_local_time": "garbage"}]) is None
+    assert compare_times([{"normalized_local_time": "2025-09-03"}, {"normalized_local_time": "2025-09-03T18:00:00"}]) is None
 
 
 @pytest.mark.parametrize("model", [A.EvidenceOutput, A.SearchPlan, A.SourceMappingOutput, A.GeoTemporalOutput,
