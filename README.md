@@ -8,13 +8,15 @@ Built for the Zyrelyx Global AI Hackathon 2026.
 
 **Live app: [gos-ip.vercel.app](https://gos-ip.vercel.app).** Choose **Continue as guest**, then **Run the demo investigation**. The app shares a daily AI allowance of about 14 investigations; if it is used up, the app says so and you can resume the run later.
 
+![The GOS-IP home page: a misty harbour town under the headline](docs/screenshots/landing.png)
+
 ![Report on the 2025 Lisbon funicular crash, with corroborated claims and their quoted sources](docs/screenshots/report.png)
 
 | Agent activity | Evidence graph |
 |---|---|
 | ![Each agent's result, time, model and token use, beside the sources found](docs/screenshots/activity.png) | ![Claims linked to the sources that support or contradict them](docs/screenshots/evidence-graph.png) |
 
-These screenshots show a real investigation on the live app. The report wrongly said that more than thirty people died, and the agents contradicted it from news coverage.
+The report, activity and graph screenshots show a real investigation on the live app. The report wrongly said that more than thirty people died, and the agents contradicted it from news coverage.
 
 ## What is different
 
