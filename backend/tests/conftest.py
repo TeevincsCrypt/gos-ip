@@ -67,8 +67,8 @@ class FakeLLM:
 
     def GeoTemporalOutput(self, _):
         return A.GeoTemporalOutput(
-            places=[A.PlaceReference(name="Central Market", geocoding_query="Central Market, Port Halden", source_key=None),
-                    A.PlaceReference(name="Ferry Terminal", geocoding_query="North Ferry Terminal, Port Halden", source_key="S1")],
+            places=[A.PlaceReference(name="Central Market", geocoding_query="Central Market, Port Halden", source_key=None, stance="happened_here"),
+                    A.PlaceReference(name="Ferry Terminal", geocoding_query="North Ferry Terminal, Port Halden", source_key="S1", stance="happened_here")],
             times=[A.TimeReference(expression="14:20", normalized_local_time="2026-11-14T14:20:00", source_key="S1", note=""),
                    A.TimeReference(expression="16:05", normalized_local_time="2026-11-14T16:05:00", source_key="S2", note="")],
             timezone=None, concerns=[])

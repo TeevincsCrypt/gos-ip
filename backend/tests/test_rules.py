@@ -4,6 +4,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from app.agents import geo_temporal_agent
+from app.agents.base import AgentContext
 from app.agents.geo_temporal_agent import compare_times
 from app.agents.source_agent import quote_is_genuine
 from app.config import get_settings
@@ -213,3 +215,21 @@ async def test_daily_rate_limit_switches_model():
     usage = Usage()
     await _groq(handler).structured(A.SearchPlan, "s", "u", usage)
     assert usage.models == [get_settings().groq_fast_model]
+
+
+async def test_a_source_that_rules_a_place_out_does_not_support_it():
+    place = {"name": "Ferry Terminal", "geocoding_query": "North Ferry Terminal, Port Halden"}
+
+    class LLM:
+        async def structured(self, *_, **__):
+            return A.GeoTemporalOutput(times=[], timezone=None, concerns=[], places=[
+                A.PlaceReference(**place, source_key="S1", stance="happened_here"),
+                A.PlaceReference(**place, source_key="S2", stance="ruled_out"),
+                A.PlaceReference(name="Market", geocoding_query="Central Market", source_key="S2", stance="only_mentioned")])
+
+    state = {"report": {"title": "t", "description": "d", "data_mode": "synthetic_demo"},
+             "claims": [{"key": "C1", "text": "An explosion occurred.", "claim_type": "event"}],
+             "sources": [{**src(k, independence_group=k), "text": "x", "published_at": None} for k in ("S1", "S2")]}
+    geo = (await geo_temporal_agent.run(state, AgentContext(llm=LLM(), settings=get_settings()))).update["geographic"]
+    assert [(p["source_keys"], p["status"]) for p in geo["points"]] == [(["S1"], "stated by one source")]
+    assert "Ferry Terminal: ruled out as the location by S2" in geo["findings"]

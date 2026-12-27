@@ -68,6 +68,7 @@ class PlaceReference(Strict):
     name: str
     geocoding_query: str
     source_key: str | None
+    stance: Literal["happened_here", "ruled_out", "only_mentioned"]
 
 
 class TimeReference(Strict):

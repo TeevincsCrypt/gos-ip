@@ -8,10 +8,11 @@ from .base import AgentContext, AgentResult, relevant_passages, report_block, un
 
 SYSTEM = """You are the Geo-Temporal Agent of an incident investigation system.
 List where and when the incident is said to have happened, according to the report and each source.
-- places: only places given as the incident's location, not places mentioned in
-  passing and never a place where the source says nothing happened. Every source that
+- places: places given as the incident's location, or that a source rules out. Every source that
   locates the incident needs its own entry with its own source_key, even when sources agree; the report needs one with null.
   geocoding_query: the place name plus its city and country when known. source_key: the source, or null for the report.
+  stance: happened_here if that source says the incident was at this place; ruled_out if it says it was not there, or that
+  the place was normal; only_mentioned for anything else, such as a closed tram stop or a crew's base.
 - times: only statements about when the incident itself happened, not responses or publication.
   normalized_local_time: ISO 8601 local time without offset, only if the text and its publication date support it.
   Use null for vague expressions such as "this afternoon".
@@ -51,8 +52,13 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
                        "precision": "user_supplied", "provider": "user"})
     cache: dict[str, dict | None] = {}
     unresolved = []
+    ruled_out: dict[str, list[str]] = {}
     for p in out.places:
         if p.source_key and p.source_key not in sources:
+            continue
+        if p.stance == "ruled_out" and p.source_key:
+            ruled_out.setdefault(p.name, []).append(p.source_key)
+        if p.stance != "happened_here":
             continue
         q = p.geocoding_query.strip().lower()
         if q not in cache:
@@ -91,6 +97,7 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
     spread = compare_times(times)
     geo_f = [f"{x['name']}: {x['status']}" + (f" ({', '.join(x['source_keys'])})" if x["source_keys"] else "")
              for x in points]
+    geo_f += [f"{name}: ruled out as the location by {', '.join(dict.fromkeys(keys))}" for name, keys in ruled_out.items()]
     if span > PLACE_CONFLICT_KM:
         geo_f.append(f"Conflict: stated locations are up to {span:.1f} km apart")
     if unresolved:
