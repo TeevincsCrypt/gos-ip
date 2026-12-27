@@ -1,0 +1,49 @@
+[
+ {
+  "url": "https://halden-courier.example/news/central-market-blast",
+  "title": "Blast heard near Central Market in Port Halden",
+  "publisher": "Halden Courier",
+  "published_at": "2026-11-14T15:10:00",
+  "text": "A loud explosion was heard near Central Market in Port Halden at about 14:20 on Saturday, according to stallholders who spoke to the Halden Courier.\nTwo buildings on Tannery Row, beside the market, had broken windows and one shopfront had partly collapsed, a Courier reporter at the scene saw.\nStallholders said they left the market on foot as smoke rose from a kitchen at the rear of the row.\nThe cause was not known at the time of publication. The Courier could not confirm whether anyone was hurt."
+ },
+ {
+  "url": "https://regional-mirror.example/2026/11/port-halden-blast",
+  "title": "Explosion near Port Halden market",
+  "publisher": "Regional Mirror",
+  "published_at": "2026-11-14T16:02:00",
+  "links": [
+   "https://halden-courier.example/news/central-market-blast"
+  ],
+  "text": "A loud explosion was heard near Central Market in Port Halden at about 14:20 on Saturday, according to stallholders who spoke to the Halden Courier.\nTwo buildings on Tannery Row, beside the market, had broken windows and one shopfront had partly collapsed, a Courier reporter at the scene saw.\nStallholders said they left the market on foot as smoke rose from a kitchen at the rear of the row.\nThis story was first published by the Halden Courier."
+ },
+ {
+  "url": "https://harbour-daily.example/city/tannery-row-explosion",
+  "title": "Residents describe explosion on Tannery Row",
+  "publisher": "Harbour Daily",
+  "published_at": "2026-11-14T17:25:00",
+  "text": "People living above the shops on Tannery Row, next to Central Market in Port Halden, described a single explosion on Saturday afternoon.\nOne resident told Harbour Daily the blast came shortly before half past two and shook the whole building.\nHarbour Daily counted damage to three buildings on the row, most of it broken glass.\nSeveral residents repeated rumours of a bomb, but none had seen a device and Harbour Daily found no evidence to support the rumour."
+ },
+ {
+  "url": "https://veld-community.example/posts/88213",
+  "title": "Community post: explosion at the ferry terminal??",
+  "publisher": "Veld Community Board",
+  "published_at": "2026-11-14T16:40:00",
+  "text": "Huge explosion at the North Ferry Terminal in Port Halden around 16:05, not at Central Market like people are saying.\nMy cousin says at least five people were killed and that it was a bomb.\nI was not there myself, just passing on what I heard. Stay away from the ferry terminal.",
+  "keywords": "casualties deaths fatalities dead toll victims cause bombing"
+ },
+ {
+  "url": "https://halden-fire-rescue.example/statements/2026-11-14-tannery-row",
+  "title": "Statement: incident at Tannery Row, Port Halden",
+  "publisher": "Port Halden Fire and Rescue Service",
+  "published_at": "2026-11-14T18:30:00",
+  "text": "Port Halden Fire and Rescue Service was called at 14:23 on 14 November to an explosion at a commercial kitchen on Tannery Row, next to Central Market.\nThe first crew arrived at 14:31 and the fire was out by 15:10.\nInitial findings indicate that a gas cylinder ruptured. The investigation into the cause is continuing.\nThree people were treated for minor injuries. No deaths have been reported to the Service.\nOne building has structural damage and two neighbouring buildings have broken windows."
+ },
+ {
+  "url": "https://halden-transit.example/notices/2026-11-14",
+  "title": "Service notice, 14 November: ferry terminal and tram services",
+  "publisher": "Halden Transit Authority",
+  "published_at": "2026-11-14T19:00:00",
+  "text": "The North Ferry Terminal in Port Halden operated normally throughout Saturday 14 November and no incident took place there.\nThe Central Market tram stop was closed from 14:35 to 18:00 at the request of the fire service, because of the explosion on Tannery Row.\nTram services have now resumed.",
+  "keywords": "transport closure location"
+ }
+]

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0d1624;
+  --color-panel: #131f31;
+  --color-raised: #1a2940;
+  --color-line: #2a3a53;
+  --color-paper: #e9ebee;
+  --color-soft: #b4c0cf;
+  --color-muted: #8b9bb0;
+  --color-signal: #86aedb;
+  --color-support: #74b590;
+  --color-doubt: #d9a954;
+  --color-contra: #dc7c72;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); line-height: 1.55; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+button:not(:disabled), [role="button"] { cursor: pointer; }
+
+@layer components {
+  .btn-primary, .btn-quiet { @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50; }
+  .btn-primary { @apply bg-paper text-ink hover:bg-white; }
+  .btn-quiet { @apply border border-line text-paper hover:bg-raised; }
+  .field { @apply w-full rounded-sm border border-line bg-panel px-3 py-2 text-sm text-paper placeholder:text-muted; }
+  .panel { @apply rounded-sm border border-line bg-panel; }
+}
+
+.react-flow { --xy-background-color: var(--color-ink); --xy-controls-button-background-color: var(--color-panel); --xy-controls-button-color: var(--color-paper); --xy-controls-button-border-color: var(--color-line); --xy-controls-button-background-color-hover: var(--color-raised); }
+.maplibregl-popup-content { color: #0d1624; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .working { animation: working 1.6s ease-in-out infinite; }
+  @keyframes working { 50% { opacity: .35; } }
+}

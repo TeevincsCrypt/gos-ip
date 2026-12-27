@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+langgraph
+langgraph-checkpoint-postgres
+psycopg[binary,pool]
+groq
+pydantic
+pydantic-settings
+httpx
+python-multipart
+pyjwt[crypto]
+trafilatura
+pypdf
+pillow
+pytest
+pytest-asyncio
