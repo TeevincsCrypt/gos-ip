@@ -129,6 +129,30 @@ class SynthesisOutput(Strict):
     next_steps: list[str]
 
 
+# --- Watch Agent
+class WatchQuery(Strict):
+    query: str
+    kind: Literal["news", "official", "web"]
+
+
+class WatchPlan(Strict):
+    queries: list[WatchQuery]
+
+
+class WatchItem(Strict):
+    category: Literal["NEW_INFORMATION", "DEVELOPMENT", "CORRECTION"]
+    statement: str
+    source_key: str
+    quote: str
+    claim_key: str | None
+    significance: Literal["major", "minor"]
+    sensitive: bool
+
+
+class WatchOutput(Strict):
+    items: list[WatchItem]
+
+
 def strict_schema(model: type[BaseModel]) -> dict:
     """Pydantic JSON schema reduced to what Groq strict mode accepts."""
     def walk(node):

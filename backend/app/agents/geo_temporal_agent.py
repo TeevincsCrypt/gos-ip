@@ -3,7 +3,8 @@ import re
 from datetime import datetime
 
 from ..schemas.agents import GeoTemporalOutput
-from ..tools.geocoding import GeocodingError, distance_km, geocode
+from ..services.geography import distance_km, mark_conflicts, primary
+from ..tools.geocoding import GeocodingError, geocode
 from .base import AgentContext, AgentResult, relevant_passages, report_block, untrusted
 
 SYSTEM = """You are the Geo-Temporal Agent of an incident investigation system.
@@ -19,7 +20,6 @@ List where and when the incident is said to have happened, according to the repo
 - timezone: the IANA name if the location makes it clear, else null.
 - concerns: impossible or inconsistent places or sequences, at most 4, one sentence each."""
 
-PLACE_CONFLICT_KM = 1.5
 TIME_CONFLICT_MIN = 45
 
 
@@ -36,6 +36,44 @@ def compare_times(times: list[dict]) -> int | None:
     return int((max(parsed) - min(parsed)).total_seconds() // 60) if len(parsed) > 1 else None
 
 
+def settle_places(points: list[dict], sources: dict[str, dict], unresolved: list[str], ruled_out: dict[str, list[str]]) -> dict:
+    """Support, precision and conflicts for a set of places. Used for a first run and when monitoring adds places."""
+    points, span = mark_conflicts(points)
+    for x in points:
+        groups = {sources[k]["independence_group"] for k in x["source_keys"] if k in sources}
+        x["independent_groups"] = len(groups)
+        x["status"] = "stated by independent sources" if len(groups) > 1 else \
+                      "stated by one source" if groups else "reported only"
+    best = primary(points)
+    for x in points:
+        x["primary"] = x is best
+    found = [f"{x['name']}: {x['status']}" + (f" ({', '.join(x['source_keys'])})" if x["source_keys"] else "")
+             + (". The name also matches other places" if x.get("ambiguous") else "") for x in points]
+    found += [f"{name}: ruled out as the location by {', '.join(dict.fromkeys(keys))}" for name, keys in ruled_out.items()]
+    if span:
+        found.append(f"Conflict: stated locations are up to {span:.1f} km apart")
+    if unresolved:
+        found.append("Could not be geocoded: " + ", ".join(sorted(set(unresolved))))
+    if not points:
+        found.append("The incident location remains unknown")
+    return {"points": points, "conflict": span > 0, "max_distance_km": round(span, 2), "ruled_out": ruled_out,
+            "unresolved": sorted(set(unresolved)), "findings": found,
+            "note": "Geocoding shows where a named place is. It does not show that the incident happened there."}
+
+
+def settle_times(times: list[dict], timezone: str | None, concerns: list[str]) -> dict:
+    spread = compare_times(times)
+    conflict = spread is not None and spread > TIME_CONFLICT_MIN
+    found = [f"{t['source_key'] or 'Report'}: \"{t['expression']}\" -> {t['normalized_local_time'] or 'too vague to normalize'}"
+             for t in times]
+    if conflict:
+        found.append(f"Conflict: stated times differ by {spread} minutes")
+    if not times:
+        found.append("No incident time could be established")
+    return {"times": times, "timezone": timezone, "spread_minutes": spread, "conflict": conflict, "findings": found,
+            "concerns": concerns}
+
+
 async def run(state: dict, ctx: AgentContext) -> AgentResult:
     report = state["report"]
     sources = {s["key"]: s for s in state.get("sources", []) if s["same_incident"] != "no"}
@@ -49,7 +87,8 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
     if report.get("latitude") is not None and report.get("longitude") is not None:
         points.append({"name": report.get("location") or "Reported coordinates", "source_keys": [],
                        "basis": "user_provided", "latitude": report["latitude"], "longitude": report["longitude"],
-                       "precision": "user_supplied", "provider": "user"})
+                       "precision": "user_supplied", "provider": "user", "ambiguous": False,
+                       "by_report": True})
     cache: dict[str, dict | None] = {}
     unresolved = []
     ruled_out: dict[str, list[str]] = {}
@@ -78,47 +117,22 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
         if same:
             if p.source_key and p.source_key not in same["source_keys"]:
                 same["source_keys"].append(p.source_key)
+            if not p.source_key:
+                same["by_report"] = True
         else:
             points.append({"name": p.name, "source_keys": [p.source_key] if p.source_key else [],
                            "basis": "source" if p.source_key else
-                                    "user_provided" if report.get("location") else "inferred_from_text", **hit})
-    for x in points:
-        groups = {sources[k]["independence_group"] for k in x["source_keys"]}
-        x["independent_groups"] = len(groups)
-        x["status"] = "stated by independent sources" if len(groups) > 1 else \
-                      "stated by one source" if groups else "reported only"
-
-    span = max((distance_km(a, b) for a in points for b in points), default=0.0)
+                                    "user_provided" if report.get("location") else "inferred_from_text",
+                           "by_report": not p.source_key, **hit})
     times = [t.model_dump() for t in out.times if not t.source_key or t.source_key in sources]
     for t in times:  # a bare date comes back as midnight; that is not a stated hour
         day, _, hour = (t["normalized_local_time"] or "").partition("T")
         if hour.startswith("00:00") and not re.search(r"midnight|00:00|12(:00)? ?a\.?m", t["expression"], re.I):
             t["normalized_local_time"] = day
-    spread = compare_times(times)
-    geo_f = [f"{x['name']}: {x['status']}" + (f" ({', '.join(x['source_keys'])})" if x["source_keys"] else "")
-             for x in points]
-    geo_f += [f"{name}: ruled out as the location by {', '.join(dict.fromkeys(keys))}" for name, keys in ruled_out.items()]
-    if span > PLACE_CONFLICT_KM:
-        geo_f.append(f"Conflict: stated locations are up to {span:.1f} km apart")
-    if unresolved:
-        geo_f.append("Could not be geocoded: " + ", ".join(sorted(set(unresolved))))
-    if not points:
-        geo_f.append("The incident location remains unknown")
-    time_f = [f"{t['source_key'] or 'Report'}: \"{t['expression']}\" -> {t['normalized_local_time'] or 'too vague to normalize'}"
-              for t in times]
-    if spread is not None and spread > TIME_CONFLICT_MIN:
-        time_f.append(f"Conflict: stated times differ by {spread} minutes")
-    if not times:
-        time_f.append("No incident time could be established")
-
-    conflict = span > PLACE_CONFLICT_KM
+    geographic = settle_places(points, sources, unresolved, ruled_out)
+    temporal = settle_times(times, out.timezone, out.concerns[:4])
     return AgentResult(
-        update={"geographic": {"points": points, "conflict": conflict, "max_distance_km": round(span, 2),
-                               "unresolved": sorted(set(unresolved)), "findings": geo_f,
-                               "note": "Geocoding shows where a named place is. It does not show that the incident happened there."},
-                "temporal": {"times": times, "timezone": out.timezone, "spread_minutes": spread,
-                             "conflict": spread is not None and spread > TIME_CONFLICT_MIN,
-                             "findings": time_f, "concerns": out.concerns[:4]}},
-        summary=f"{len(points)} location(s), {len(times)} time reference(s)"
-                + ("; location conflict" if conflict else "") + ("; time conflict" if spread and spread > TIME_CONFLICT_MIN else ""),
+        update={"geographic": geographic, "temporal": temporal},
+        summary=f"{len(geographic['points'])} location(s), {len(times)} time reference(s)"
+                + ("; location conflict" if geographic["conflict"] else "") + ("; time conflict" if temporal["conflict"] else ""),
         output=out.model_dump())

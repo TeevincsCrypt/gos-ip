@@ -32,9 +32,11 @@ class Usage:
     completion_tokens: int = 0
     models: list[str] = field(default_factory=list)
     repairs: int = 0
+    calls: int = 0
     on_wait: Callable[[str], Awaitable[None]] | None = None  # told about long rate-limit waits
 
     def add(self, model: str, usage) -> None:
+        self.calls += 1
         if usage:
             self.prompt_tokens += usage.prompt_tokens
             self.completion_tokens += usage.completion_tokens

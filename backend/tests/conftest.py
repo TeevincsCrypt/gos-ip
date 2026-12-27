@@ -3,7 +3,7 @@ import os
 
 os.environ.update(DATABASE_URL=os.environ.get("TEST_DATABASE_URL", "postgresql://gosip:gosip@localhost:5432/gosip_test"),
                   AUTH_MODE="dev", GROQ_API_KEY="test", SEARCH_API_KEY="", RETRY_BACKOFF_S="0",
-                  UPLOAD_DIR="/tmp/gosip-test-uploads")
+                  UPLOAD_DIR="/tmp/gosip-test-uploads", RUN_SCHEDULER="false")
 
 import httpx
 import pytest

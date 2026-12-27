@@ -30,6 +30,17 @@ class Settings(BaseSettings):
     heartbeat_stale_s: int = 90
     retry_backoff_s: float = 1.5
 
+    # WATCHTOWER. The scheduler can run inside the API (default) or in its own process: python -m app.worker
+    run_scheduler: bool = True
+    watch_tick_s: float = 10
+    watch_lease_s: int = 120
+    watch_cycle_timeout_s: int = 900
+    watch_max_attempts: int = 3            # times one check may be picked up again after a crash
+    watch_daily_searches: int = 120        # shared by all monitoring, so new investigations keep their share
+    watch_daily_ai_calls: int = 60
+    watch_reserved_search_credits: int = 150  # stop monitoring searches when the provider has fewer left this month
+    watch_max_sessions_per_user: int = 5
+
 
 @lru_cache
 def get_settings() -> Settings:

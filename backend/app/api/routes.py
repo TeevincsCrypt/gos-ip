@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from ..config import get_settings
 from ..services import demo, graph_view, storage
@@ -24,6 +24,15 @@ class NewInvestigation(BaseModel):
     reported_latitude: float | None = Field(None, ge=-90, le=90)
     reported_longitude: float | None = Field(None, ge=-180, le=180)
     reported_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _coordinates(self):
+        lat, lon = self.reported_latitude, self.reported_longitude
+        if (lat is None) != (lon is None):
+            raise ValueError("Give both latitude and longitude, or neither")
+        if lat == 0 and lon == 0:
+            raise ValueError("0, 0 is not a usable location. Leave the coordinates empty if they are unknown")
+        return self
 
 
 class Review(BaseModel):
@@ -153,4 +162,5 @@ async def review(body: Review, request: Request, inv: dict = Depends(owned)) -> 
     await repo.update_investigation(str(inv["id"]), status="completed" if body.decision == "approved" else "rejected",
                                     review_decision=body.decision, review_notes=body.notes or None, reviewed_at=now,
                                     completed_at=now)
+    await repo.review_version(str(inv["id"]), inv["current_version"], body.decision, body.notes or None)
     return await repo.get_investigation(str(inv["id"]))

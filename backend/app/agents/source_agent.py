@@ -45,15 +45,22 @@ def quote_is_genuine(quote: str, text: str) -> bool:
     return len(q) >= 12 and q in _flat(text)
 
 
-async def retrieve(queries: list[str], state: dict, ctx: AgentContext) -> list[dict]:
-    """Search, drop URLs already held, then fetch each underlying page."""
+def next_number(items: list[dict]) -> int:
+    """Keys such as S12 are never reused, even after a record was dropped."""
+    return max((int(x["key"][1:]) for x in items), default=0) + 1
+
+
+async def retrieve(queries: list[str], state: dict, ctx: AgentContext, *, options: list[dict] | None = None,
+                   seen: set[str] = frozenset(), stats: dict | None = None) -> list[dict]:
+    """Search, drop URLs already held or `seen`, then fetch each underlying page."""
     mode = state["report"]["data_mode"]
     provider = get_search_provider(mode)
-    known = {normalize_url(s["url"]) for s in state.get("sources", [])}
+    known = {normalize_url(s["url"]) for s in state.get("sources", [])} | seen
+    held = set(known)
     ranked, errors = [], []
-    for q in queries:
+    for q, opts in zip(queries, options or [{}] * len(queries)):
         try:
-            results = await provider.search(q, 5)
+            results = await provider.search(q, 5, **opts)
             ctx.record(f"search:{provider.name}", q, True, f"{len(results)} result(s)")
             ranked.append(results)
         except SearchError as e:
@@ -61,6 +68,10 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext) -> list[d
             ctx.record(f"search:{provider.name}", q, False, str(e))
     if errors and not ranked:
         raise errors[0]
+
+    if stats is not None:
+        found = {normalize_url(r["url"]) for results in ranked for r in results}
+        stats.update(searches=len(queries), results=len(found), known=len(found & held))
 
     # Interleave, so every query contributes before any query contributes twice.
     picked = []
@@ -70,7 +81,7 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext) -> list[d
                 known.add(k)
                 picked.append(results[i])
     picked = picked[:ctx.settings.max_sources_per_round]
-    offset = len(state.get("sources", []))
+    first = next_number(state.get("sources", []))
 
     async def load(i: int, r: dict) -> dict:
         page = {}
@@ -84,14 +95,14 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext) -> list[d
             else:
                 ctx.record("fetch_page", r["url"], False, f"{e}; only the search snippet is available")
         text = (page.get("text") or r["snippet"])[:8000]
-        return {"key": f"S{offset + i}", "title": page.get("title") or r["title"], "url": r["url"],
+        return {"key": f"S{first + i}", "title": page.get("title") or r["title"], "url": r["url"],
                 "domain": domain_of(r["url"]), "publisher": page.get("publisher"),
                 "published_at": page.get("published_at") or r["published_at"],
                 "retrieved_at": datetime.now(timezone.utc).isoformat(), "text": text,
                 "content_hash": content_hash(text), "links": page.get("links", [])[:200],
                 "page_retrieved": bool(page), "synthetic": mode == "synthetic_demo",
                 "source_type": "other", "same_incident": "uncertain", "attributed_origin": None}
-    return [s for s in await asyncio.gather(*(load(i, r) for i, r in enumerate(picked, 1))) if s["text"]]
+    return [s for s in await asyncio.gather(*(load(i, r) for i, r in enumerate(picked))) if s["text"]]
 
 
 async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[list[dict], list[dict], int]:
@@ -118,7 +129,7 @@ async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[
     for e in state.get("evidence", []):
         slot = (e["claim_key"], e["relationship"])
         held[slot] = held.get(slot, 0) + 1
-    evidence, rejected, n = [], 0, len(state.get("evidence", []))
+    evidence, rejected, n = [], 0, next_number(state.get("evidence", [])) - 1
     for link in out.links:
         s = by_key.get(link.source_key)
         if not s or link.claim_key not in claim_keys or not quote_is_genuine(link.quote, f"{s['title']}\n{s['text']}"):
