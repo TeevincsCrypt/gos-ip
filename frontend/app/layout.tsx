@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 

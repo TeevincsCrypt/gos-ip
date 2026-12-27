@@ -25,7 +25,7 @@ function Investigation() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="max-w-3xl text-2xl font-semibold">{inv.title}</h1><RunBadge status={inv.status} />
+        <h1 className="max-w-3xl text-3xl font-medium sm:text-4xl">{inv.title}</h1><RunBadge status={inv.status} />
       </div>
       <div className="mt-4 space-y-3">
         {inv.data_mode === "synthetic_demo" && <SyntheticNotice />}
@@ -34,7 +34,7 @@ function Investigation() {
       <div role="tablist" aria-label="Investigation views" className="mt-6 flex gap-6 border-b border-line">
         {TABS.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={view === key} onClick={() => router.replace(`/investigations/${id}?view=${key}`, { scroll: false })}
-            className={`-mb-px border-b-2 pb-2.5 text-sm ${view === key ? "border-signal text-paper" : "border-transparent text-muted hover:text-paper"}`}>{label}</button>
+            className={`-mb-px border-b-2 pb-2.5 text-sm ${view === key ? "border-pine text-text" : "border-transparent text-muted hover:text-text"}`}>{label}</button>
         ))}
       </div>
       <div className="mt-6" role="tabpanel">

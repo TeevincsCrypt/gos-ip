@@ -14,16 +14,16 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 );
 const Bullets = ({ items }: { items: string[] }) => <ul className="list-disc space-y-1.5 pl-5">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 
-function EvidenceList({ label, items, tone }: { label: string; items: ReportEvidence[]; tone: string }) {
+function EvidenceList({ label, items, tone, alone }: { label: string; items: ReportEvidence[]; tone: string; alone: boolean }) {
   if (!items.length) return null;
   return (
-    <div>
+    <div className={alone ? "md:col-span-2" : ""}>
       <h4 className={`text-sm font-medium ${tone}`}>{label}</h4>
-      <ul className="mt-1.5 space-y-2 text-sm">
+      <ul className={`mt-2 text-sm ${alone ? "grid gap-x-6 gap-y-3 md:grid-cols-2" : "space-y-3"}`}>
         {items.map((e) => (
-          <li key={e.evidence_key} className="text-soft">
+          <li key={e.evidence_key} className="min-w-0 text-soft [overflow-wrap:anywhere]">
             {e.quote ? <q>{e.quote}</q> : e.description}
-            <div className="text-muted">{e.source_key ? `${e.source_key}, ` : "Upload, unverified origin: "}{safeUrl(e.url) ? <a className="underline hover:text-paper" href={safeUrl(e.url)} target="_blank" rel="noopener noreferrer">{e.title}</a> : e.title}</div>
+            <div className="text-muted">{e.source_key ? `${e.source_key}, ` : "Upload, unverified origin: "}{safeUrl(e.url) ? <a className="underline hover:text-text" href={safeUrl(e.url)} target="_blank" rel="noopener noreferrer">{e.title}</a> : e.title}</div>
           </li>
         ))}
       </ul>
@@ -32,16 +32,17 @@ function EvidenceList({ label, items, tone }: { label: string; items: ReportEvid
 }
 
 function Claim({ c }: { c: ReportClaim }) {
+  const alone = [c.supporting, c.contradicting, c.context].filter((x) => x.length).length === 1;
   return (
-    <article className="panel p-5">
+    <article id={`claim-${c.key}`} className="panel scroll-mt-6 p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1"><ClaimBadge status={c.status} /><ConfidenceMeter level={c.confidence} />
         {c.sensitive && <span className="text-sm text-doubt">Sensitive claim</span>}</div>
       <h3 className="mt-2 text-lg font-medium"><span className="mr-2 font-mono text-sm text-muted">{c.key}</span>{c.text}</h3>
       <p className="mt-2 text-sm text-soft">{c.explanation}</p>
       <div className="mt-4 grid gap-5 md:grid-cols-2">
-        <EvidenceList label="Supporting evidence" items={c.supporting} tone="text-support" />
-        <EvidenceList label="Contradicting evidence" items={c.contradicting} tone="text-contra" />
-        <EvidenceList label="Uploaded context" items={c.context} tone="text-soft" />
+        <EvidenceList label="Supporting evidence" items={c.supporting} alone={alone} tone="text-support" />
+        <EvidenceList label="Contradicting evidence" items={c.contradicting} alone={alone} tone="text-contra" />
+        <EvidenceList label="Uploaded context" items={c.context} alone={alone} tone="text-soft" />
       </div>
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer text-signal">How this was rated</summary>
@@ -64,7 +65,7 @@ function Upload({ id, m }: { id: string; m: Media }) {
     <figure className="text-sm">
       {/* eslint-disable-next-line @next/next/no-img-element -- private blob URL */}
       {url && <img src={url} alt={`Uploaded file ${m.original_filename}`} className="mb-2 max-h-56 rounded-sm border border-line" />}
-      <figcaption><span className="text-paper">{m.original_filename}</span><div className="text-muted">{m.uploader_description || "No origin given"}. Authenticity not verified.</div></figcaption>
+      <figcaption><span className="text-text">{m.original_filename}</span><div className="text-muted">{m.uploader_description || "No origin given"}. Authenticity not verified.</div></figcaption>
     </figure>
   );
 }
@@ -79,7 +80,7 @@ export function ReviewPanel({ id, sensitive, onReviewed }: { id: string; sensiti
     try { await post(`/investigations/${id}/review`, { decision, notes }); onReviewed(); } catch (e) { setError(message(e)); setBusy(false); }
   }
   return (
-    <section className="rounded-sm border border-doubt/60 bg-panel p-5">
+    <section className="rounded-xl border border-doubt/60 bg-card p-5">
       <h2 className="text-lg font-medium">This report needs your review</h2>
       <p className="mt-1 text-sm text-soft">It is a draft until you decide.{sensitive > 0 && ` It covers ${sensitive} sensitive ${sensitive === 1 ? "claim" : "claims"} about casualties, cause or blame.`} Check the sources first.</p>
       <label className="mt-4 block text-sm">Review notes (optional)<textarea className="field mt-1" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
@@ -106,7 +107,8 @@ export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => v
   }
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="min-w-0 space-y-8">
       {inv.status === "awaiting_review" && <ReviewPanel id={id} sensitive={r.claims.filter((c) => c.sensitive).length} onReviewed={onReviewed} />}
       {inv.review_notes && <Notice>Reviewer&apos;s notes: {inv.review_notes}</Notice>}
       {r.limitations.length > 0 && <Notice tone="doubt"><div><p className="font-medium">Parts of this investigation did not complete</p><Bullets items={r.limitations} /></div></Notice>}
@@ -138,19 +140,27 @@ export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => v
       <Section title="Sources">
         <p>{r.source_reliability_assessment}</p>
         <ul className="divide-y divide-line border-y border-line text-sm">{r.sources.map((s) => (
-          <li key={s.key} className="py-3"><span className="mr-2 font-mono text-muted">{s.key}</span><a href={safeUrl(s.url)} target="_blank" rel="noopener noreferrer" className="text-paper hover:underline">{s.title}</a>
+          <li key={s.key} className="py-3 [overflow-wrap:anywhere]"><span className="mr-2 font-mono text-muted">{s.key}</span><a href={safeUrl(s.url)} target="_blank" rel="noopener noreferrer" className="text-text hover:underline">{s.title}</a>
             <div className="text-muted">{s.publisher ?? s.domain}, {words(s.source_type).toLowerCase()}, retrieved {when(s.retrieved_at)}{!s.page_retrieved && ", search excerpt only"}</div>
             {s.dependency_reason && <div className="text-doubt">{s.dependency_reason}. Counted once.</div>}</li>))}</ul>
       </Section>
       <Section title="Adversarial review">
         <p>{r.adversarial.summary}</p>
-        {r.adversarial.challenges.map((c, i) => <div key={i} className="border-l border-doubt pl-4 text-sm"><p className="text-paper">{c.claim_key}: {c.challenge}</p><p>{c.reasoning}</p><p className="text-muted">{c.recommendation}</p></div>)}
+        {r.adversarial.challenges.map((c, i) => <div key={i} className="border-l border-doubt pl-4 text-sm"><p className="text-text">{c.claim_key}: {c.challenge}</p><p>{c.reasoning}</p><p className="text-muted">{c.recommendation}</p></div>)}
         {r.adversarial.alternatives.length > 0 && <><p>Other possibilities raised:</p><Bullets items={r.adversarial.alternatives} /></>}
       </Section>
       {r.interpretations.length > 0 && <Section title="AI-generated interpretations"><p className="text-sm text-muted">Inferences, not findings.</p><Bullets items={r.interpretations} /></Section>}
       {r.unresolved_questions.length > 0 && <Section title="Open questions"><Bullets items={r.unresolved_questions} /></Section>}
       {r.next_steps.length > 0 && <Section title="Suggested next steps"><Bullets items={r.next_steps} /></Section>}
       {data.media.length > 0 && <Section title="Uploaded files"><div className="flex flex-wrap gap-6">{data.media.map((m) => <Upload key={m.id} id={id} m={m} />)}</div></Section>}
+    </div>
+    <nav aria-label="Claims" className="hidden self-start text-sm lg:sticky lg:top-6 lg:block">
+      <h2 className="font-medium">Claims at a glance</h2>
+      <ul className="mt-3 divide-y divide-line border-y border-line">
+        {groups.flatMap(([, keys]) => keys).map((k) => { const c = byKey.get(k)!; return (
+          <li key={k}><a href={`#claim-${k}`} className="block py-3 hover:bg-raised"><ClaimBadge status={c.status} /><span className="mt-0.5 block text-soft">{c.text}</span></a></li>); })}
+      </ul>
+    </nav>
     </div>
   );
 }

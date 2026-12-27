@@ -59,7 +59,7 @@ export function NewInvestigationForm() {
 
   return (
     <form onSubmit={submit} className="max-w-2xl">
-      <h1 className="text-2xl font-semibold">New investigation</h1>
+      <h1 className="text-3xl font-medium sm:text-4xl">New investigation</h1>
       <p className="mt-2 text-sm text-soft">Paste or describe what was reported. It is treated as unverified. Leave out names of private individuals.</p>
       {status && !status.search && <div className="mt-5"><Notice tone="doubt">Web search is not configured, so this investigation cannot find outside sources. Its claims will stay unverified.</Notice></div>}
       <fieldset disabled={busy} className="mt-6 space-y-5">
@@ -83,7 +83,7 @@ export function NewInvestigationForm() {
                 <span className="min-w-0 max-w-48 truncate">{file.name}</span>
                 <input className="field min-w-40 flex-1" maxLength={500} aria-label={`Where ${file.name} came from`} placeholder="Where did this come from?" value={note}
                   onChange={(e) => setFiles(files.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} />
-                {i >= uploaded && <button type="button" className="text-muted hover:text-paper" onClick={() => setFiles(files.filter((_, j) => j !== i))}>Remove</button>}
+                {i >= uploaded && <button type="button" className="text-muted hover:text-text" onClick={() => setFiles(files.filter((_, j) => j !== i))}>Remove</button>}
               </li>
             ))}
           </ul>

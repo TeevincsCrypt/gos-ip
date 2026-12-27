@@ -1,37 +1,42 @@
 @import "tailwindcss";
 
+/* Taken from the harbour scene: morning haze, moss, pine and water. */
 @theme {
-  --color-ink: #0d1624;
-  --color-panel: #131f31;
-  --color-raised: #1a2940;
-  --color-line: #2a3a53;
-  --color-paper: #e9ebee;
-  --color-soft: #b4c0cf;
-  --color-muted: #8b9bb0;
-  --color-signal: #86aedb;
-  --color-support: #74b590;
-  --color-doubt: #d9a954;
-  --color-contra: #dc7c72;
-  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --color-page: #f3eee1;
+  --color-card: #fbf8f0;
+  --color-raised: #ebe5d5;
+  --color-line: #d8d0bc;
+  --color-text: #1c2a1d;
+  --color-soft: #445041;
+  --color-muted: #626b5b;
+  --color-pine: #1f3b22;
+  --color-signal: #26596a;
+  --color-support: #2c6a3b;
+  --color-doubt: #87560a;
+  --color-contra: #a5382a;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-sm: 0.5rem;
 }
 
-html { color-scheme: dark; }
-body { background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); line-height: 1.55; }
+html { color-scheme: light; }
+body { background: var(--color-page); color: var(--color-text); font-family: var(--font-sans); line-height: 1.55; }
 h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { letter-spacing: -0.02em; }
 :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
 button:not(:disabled), [role="button"] { cursor: pointer; }
 
 @layer components {
-  .btn-primary, .btn-quiet { @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50; }
-  .btn-primary { @apply bg-paper text-ink hover:bg-white; }
-  .btn-quiet { @apply border border-line text-paper hover:bg-raised; }
-  .field { @apply w-full rounded-sm border border-line bg-panel px-3 py-2 text-sm text-paper placeholder:text-muted; }
-  .panel { @apply rounded-sm border border-line bg-panel; }
+  .btn-primary, .btn-quiet { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-colors disabled:opacity-50; }
+  .btn-primary { @apply border border-pine bg-pine text-card hover:bg-[#2d5231]; }
+  .btn-quiet { @apply border border-line bg-card text-text hover:bg-raised; }
+  .field { @apply w-full rounded-sm border border-line bg-card px-3 py-2 text-sm text-text placeholder:text-muted; }
+  .panel { @apply rounded-xl border border-line bg-card; }
+  .nav { @apply font-mono text-xs uppercase tracking-wider; }
 }
 
-.react-flow { --xy-background-color: var(--color-ink); --xy-controls-button-background-color: var(--color-panel); --xy-controls-button-color: var(--color-paper); --xy-controls-button-border-color: var(--color-line); --xy-controls-button-background-color-hover: var(--color-raised); }
-.maplibregl-popup-content { color: #0d1624; }
+.react-flow { --xy-background-color: var(--color-card); --xy-controls-button-background-color: var(--color-card); --xy-controls-button-color: var(--color-text); --xy-controls-button-border-color: var(--color-line); --xy-controls-button-background-color-hover: var(--color-raised); }
+.maplibregl-popup-content { color: var(--color-text); }
 
 @media (prefers-reduced-motion: no-preference) {
   .working { animation: working 1.6s ease-in-out infinite; }

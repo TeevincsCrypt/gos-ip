@@ -77,7 +77,7 @@ export function LiveView({ live, reload }: { live: Live; reload: () => void }) {
         <ol className="space-y-3">
           {runs.map((r) => <Run key={r.id} run={r} />)}
           {pending.map(([stage, name, task]) => (
-            <li key={stage} className="rounded-sm border border-dashed border-line px-4 py-3 text-sm text-muted">{name}: {task.toLowerCase()} (pending)</li>
+            <li key={stage} className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted">{name}: {task.toLowerCase()} (pending)</li>
           ))}
         </ol>
       </section>

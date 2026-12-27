@@ -2,7 +2,7 @@ import type { ClaimStatus, Confidence, InvestigationStatus } from "./types";
 
 export type Tone = "support" | "doubt" | "contra" | "neutral";
 export const toneText: Record<Tone, string> = { support: "text-support", doubt: "text-doubt", contra: "text-contra", neutral: "text-soft" };
-export const toneColor: Record<Tone, string> = { support: "#74b590", doubt: "#d9a954", contra: "#dc7c72", neutral: "#8b9bb0" };
+export const toneColor: Record<Tone, string> = { support: "#2c6a3b", doubt: "#87560a", contra: "#a5382a", neutral: "#626b5b" };
 
 export const claimStatus: Record<ClaimStatus, { label: string; tone: Tone }> = {
   CORROBORATED: { label: "Corroborated", tone: "support" },

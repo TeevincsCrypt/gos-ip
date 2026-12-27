@@ -14,7 +14,7 @@
     "predev": "npm run copyworker"
   },
   "dependencies": {
-    "@fontsource-variable/ibm-plex-sans": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
     "@fontsource/ibm-plex-mono": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "@xyflow/react": "^13.1.0",

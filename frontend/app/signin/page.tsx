@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Scene } from "@/components/Scene";
 import { Mark, Notice } from "@/components/ui";
 import { devAuth, supabase } from "@/lib/auth";
 
@@ -26,9 +27,11 @@ export default function SignIn() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-20">
-      <Link href="/" className="flex items-center gap-2 font-semibold"><Mark className="size-6 text-signal" />GOS-IP</Link>
-      <h1 className="mt-8 text-2xl font-semibold">Sign in</h1>
+    <main className="relative isolate grid min-h-svh place-items-center px-4 py-10">
+      <Scene priority position="object-[62%_100%] sm:object-bottom" />
+      <div className="panel w-full max-w-md p-6 shadow-xl shadow-pine/10 sm:p-9">
+      <Link href="/" className="flex items-center gap-2 text-lg font-medium"><Mark className="size-6" />GOS-IP</Link>
+      <h1 className="mt-7 text-3xl font-medium">Sign in</h1>
       <p className="mt-2 text-sm text-soft">Investigations are private to your account.</p>
       {devAuth ? <div className="mt-6"><Notice>Local development mode. <Link className="underline" href="/dashboard">Continue to the dashboard</Link></Notice></div>
         : !supabase ? <div className="mt-6"><Notice tone="contra">Sign-in is not configured on this deployment.</Notice></div> : (
@@ -43,6 +46,7 @@ export default function SignIn() {
           <button type="button" className="btn-quiet w-full" disabled={busy} onClick={() => run("guest")}>Continue as guest</button>
           <p className="text-sm text-muted">Guest investigations stay in this browser and are lost when you sign out.</p>
         </form>)}
+      </div>
     </main>
   );
 }

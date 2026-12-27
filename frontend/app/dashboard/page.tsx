@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { DemoButton } from "@/components/DemoButton";
 import { InvestigationTable } from "@/components/InvestigationTable";
+import { Scene } from "@/components/Scene";
 import { Shell } from "@/components/Shell";
 import { Loading, Notice } from "@/components/ui";
 import { when } from "@/lib/labels";
@@ -13,13 +14,14 @@ export default function DashboardPage() {
   const m = data?.metrics;
   return (
     <Shell>
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <h1 className="text-3xl font-medium sm:text-4xl">Dashboard</h1>
+      <div className="relative isolate mt-5 h-36 overflow-hidden rounded-2xl sm:h-52"><Scene position="object-[50%_78%]" priority /></div>
       {error && <div className="mt-4"><Notice tone="contra">{error}</Notice></div>}
       {!data ? !error && <Loading what="your investigations" /> : (
         <>
-          <dl className="mt-6 grid grid-cols-2 border-y border-line sm:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 border-b border-line sm:grid-cols-4">
             {([["Investigations", m!.total], ["In progress", m!.active], ["Need review", m!.awaiting_review], ["Approved", m!.completed]] as const).map(([k, v]) => (
-              <div key={k} className="py-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{v}</dd></div>
+              <div key={k} className="py-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-1 text-3xl font-medium tabular-nums">{v}</dd></div>
             ))}
           </dl>
           {m!.failed > 0 && <p className="mt-3 text-sm text-contra">{m!.failed} stopped before finishing. Open one to resume it.</p>}
@@ -40,7 +42,7 @@ export default function DashboardPage() {
                 <h2 className="mb-3 font-medium">Recent activity</h2>
                 <ol className="space-y-3 text-sm">
                   {data.activity.map((e) => (
-                    <li key={e.id}><Link href={`/investigations/${e.investigation_id}`} className="text-soft hover:text-paper">{e.message}</Link><div className="text-muted">{when(e.created_at)}</div></li>
+                    <li key={e.id}><Link href={`/investigations/${e.investigation_id}`} className="text-soft hover:text-text">{e.message}</Link><div className="text-muted">{when(e.created_at)}</div></li>
                   ))}
                 </ol>
               </section>
