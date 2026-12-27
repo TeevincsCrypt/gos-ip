@@ -25,8 +25,9 @@ class SearchProvider(Protocol):
     async def search(self, query: str, limit: int) -> list[dict]: ...
 
 
-def _result(title, url, snippet, published=None) -> dict:
-    return {"title": title or url, "url": url, "snippet": snippet or "", "published_at": published}
+def _result(title, url, snippet, published=None, text=None) -> dict:
+    """`text` is the page content, when the provider retrieves pages itself."""
+    return {"text": text, "title": title or url, "url": url, "snippet": snippet or "", "published_at": published}
 
 
 async def _request(method: str, url: str, **kw) -> dict:
@@ -48,8 +49,10 @@ class TavilySearch:
 
     async def search(self, query: str, limit: int) -> list[dict]:
         d = await _request("POST", "https://api.tavily.com/search", headers={"Authorization": f"Bearer {self.key}"},
-                           json={"query": query, "max_results": limit, "search_depth": "basic"})
-        return [_result(r.get("title"), r["url"], r.get("content"), r.get("published_date"))
+                           json={"query": query, "max_results": limit, "search_depth": "basic",
+                                 "include_raw_content": "text"})
+        return [_result(r.get("title"), r["url"], r.get("content"), r.get("published_date"),
+                        r.get("raw_content"))
                 for r in d.get("results", [])]
 
 

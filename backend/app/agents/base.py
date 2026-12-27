@@ -43,7 +43,7 @@ def report_block(r: dict) -> str:
                      f"User-provided incident time: {when}")
 
 
-def evidence_block(state: dict, limit: int = 30) -> str:
+def evidence_block(state: dict, limit: int = 60) -> str:
     src = {s["key"]: s for s in state.get("sources", [])}
     lines = []
     for e in [e for e in state.get("evidence", []) if e.get("accepted") is not False][:limit]:
@@ -52,7 +52,7 @@ def evidence_block(state: dict, limit: int = 30) -> str:
                   f"group={s['independence_group']} same_incident={s['same_incident']}" if s
                   else f"uploaded media {e['provenance'].get('filename')} (provenance unverified)")
         lines.append(f"{e['key']} {e['relationship'].upper()} {e['claim_key']} | {origin} | "
-                     f"\"{(e.get('quote') or e['description'])[:260]}\"")
+                     f"\"{(e.get('quote') or e['description'])[:180]}\"")
     return untrusted("\n".join(lines) or "No evidence was recorded.")
 
 

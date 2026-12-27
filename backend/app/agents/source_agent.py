@@ -20,14 +20,19 @@ about the same incident, and link its statements to the claims.
 - same_incident: "yes" if it covers this event. An account of the same event type in the same town on the same day that
   disagrees about the exact place, hour, cause or casualties is a conflicting account of this incident ("yes" or
   "uncertain"), and its disagreements are contradictions. "no" is for another town, another date or an unrelated event.
-- source_type: "official" is only for a statement published by a responsible authority itself.
+- source_type: "official" is only for a page published by the responsible authority itself. A news outlet quoting
+  officials is "news".
 - attributed_origin: if the text credits another outlet, agency or press release for its content, name it; else null.
 - links: only statements that directly support or contradict a claim. quote must be copied character for character from
   that source, one sentence or less. A source that gives a different place, time, number or cause contradicts that claim.
   Silence is not contradiction, and neither is saying that something could not be confirmed. An adjoining or more precise
   place is not a contradiction. Check every source against every claim, and return one link
   for each claim it addresses, including each claim it disputes.
+- Test the claim as worded, numbers included. "16 people were killed" contradicts "more than thirty people died";
+  it does not support it. A quote on the same topic that does not settle the claim is not a link: leave it out.
 - explanation: at most 20 words."""
+
+MAX_LINKS = 5  # per claim and direction, so the Verification Agent sees every link that counts
 
 
 def _flat(s: str) -> str:
@@ -73,7 +78,11 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext) -> list[d
             page = await fetch_page(r["url"], mode)
             ctx.record("fetch_page", r["url"], True, f"{len(page['text'])} characters extracted")
         except FetchError as e:
-            ctx.record("fetch_page", r["url"], False, f"{e}; only the search snippet is available")
+            if r.get("text"):
+                page = {"text": r["text"]}
+                ctx.record("fetch_page", r["url"], True, f"Direct fetch failed ({e}); page text supplied by {provider.name}")
+            else:
+                ctx.record("fetch_page", r["url"], False, f"{e}; only the search snippet is available")
         text = (page.get("text") or r["snippet"])[:8000]
         return {"key": f"S{offset + i}", "title": page.get("title") or r["title"], "url": r["url"],
                 "domain": domain_of(r["url"]), "publisher": page.get("publisher"),
@@ -105,6 +114,10 @@ async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[
                                         attributed_origin=a.attributed_origin)
     sources = assign_groups([*state.get("sources", []), *new])
 
+    held: dict[tuple, int] = {}
+    for e in state.get("evidence", []):
+        slot = (e["claim_key"], e["relationship"])
+        held[slot] = held.get(slot, 0) + 1
     evidence, rejected, n = [], 0, len(state.get("evidence", []))
     for link in out.links:
         s = by_key.get(link.source_key)
@@ -112,6 +125,10 @@ async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[
             rejected += 1
             continue
         if s["same_incident"] == "no":
+            continue
+        slot = (link.claim_key, link.relationship)
+        held[slot] = held.get(slot, 0) + 1
+        if held[slot] > MAX_LINKS:
             continue
         n += 1
         evidence.append({
