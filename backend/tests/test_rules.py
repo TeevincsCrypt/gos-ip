@@ -217,6 +217,17 @@ async def test_daily_rate_limit_switches_model():
     assert usage.models == [get_settings().groq_fast_model]
 
 
+async def test_daily_limit_on_both_models_stops_with_a_clear_message():
+    calls = []
+
+    def handler(r):
+        calls.append(1)
+        return httpx.Response(429, headers={"retry-after": "864"}, json={"error": {}})
+    with pytest.raises(LLMError, match="daily AI limit is used up.*about 15 minutes"):
+        await _groq(handler).structured(A.SearchPlan, "s", "u", Usage())
+    assert len(calls) == 2
+
+
 async def test_a_source_that_rules_a_place_out_does_not_support_it():
     place = {"name": "Ferry Terminal", "geocoding_query": "North Ferry Terminal, Port Halden"}
 

@@ -8,6 +8,8 @@ Draft to paste into the form. Check it against the current official rules and th
 
 **Try it:** https://gos-ip.vercel.app (choose Continue as guest, then Run the demo investigation)
 
+The live app has a shared daily AI allowance of about 14 investigations. If it is used up, the app says so, keeps the finished stages and lets you resume later. The video shows a full run.
+
 **Code:** https://github.com/TeevincsCrypt/gos-ip
 
 ## Inspiration

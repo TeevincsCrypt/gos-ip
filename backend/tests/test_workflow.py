@@ -2,6 +2,7 @@
 import asyncio
 
 from app.orchestration.graph import route_after_review
+from app.services.llm import LLMError
 from tests.conftest import finish
 
 LIVE = {"title": "Reported fire at depot", "description": "Smoke was seen rising from the bus depot this morning.", "category": "fire"}
@@ -79,6 +80,24 @@ async def test_required_failure_resumes_without_repeating_work(api):
     d = await finish(api, inv)
     assert d["investigation"]["status"] == "awaiting_review"
     assert api.llm.calls.count("EvidenceOutput") == before == 1
+
+
+async def test_daily_limit_stops_at_once_and_can_be_resumed(api):
+    original, used_up = api.llm.structured, [True]
+
+    async def limited(output, *a, **k):
+        if output.__name__ == "VerificationOutput" and used_up[0]:
+            api.llm.calls.append("limited")
+            raise LLMError("The app's daily AI limit is used up. Capacity returns gradually, starting in about 15 minutes.")
+        return await original(output, *a, **k)
+    api.llm.structured = limited
+    inv = await start_demo(api)
+    d = await finish(api, inv)
+    assert d["investigation"]["status"] == "failed" and "daily AI limit is used up" in d["investigation"]["error_message"]
+    assert api.llm.calls.count("limited") == 1     # retrying would only spend the allowance
+    used_up[0] = False
+    await api.post(f"/api/investigations/{inv}/start")
+    assert (await finish(api, inv))["investigation"]["status"] == "awaiting_review"
 
 
 async def test_interrupted_worker_is_recovered(api):

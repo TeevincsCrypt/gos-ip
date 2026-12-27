@@ -1,6 +1,7 @@
 """Groq access: strict structured output, bounded repair, rate-limit handling, usage accounting."""
 import asyncio
 import logging
+import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TypeVar
@@ -41,6 +42,13 @@ class Usage:
             self.models.append(model)
 
 
+def _duration(seconds: float) -> str:
+    minutes = max(1, math.ceil(seconds / 60))
+    if minutes < 90:
+        return f"{minutes} minute{'s' if minutes > 1 else ''}"
+    return f"{math.ceil(minutes / 60)} hours"
+
+
 class GroqLLM:
     MAX_CALLS = 4          # total requests one structured() call may make
     MAX_WAIT_S = 75        # longer waits mean a daily limit: switch model instead
@@ -64,6 +72,7 @@ class GroqLLM:
         messages = [{"role": "system", "content": f"{system}\n\n{UNTRUSTED_RULE}"},
                     {"role": "user", "content": user}]
         last = "no attempt made"
+        exhausted: dict[str, float] = {}  # model -> seconds until its daily limit eases
         for attempt in range(self.MAX_CALLS):
             try:
                 resp = await self.client.chat.completions.create(
@@ -86,9 +95,11 @@ class GroqLLM:
                 wait = _retry_after(e)
                 last = f"Groq rate limit on {model}"
                 if wait > self.MAX_WAIT_S:
+                    exhausted[model] = wait
                     alt = self._alternate(model)
-                    if not alt:
-                        raise LLMError(f"{last}; retry in about {int(wait // 60)} min") from e
+                    if not alt or alt in exhausted:
+                        raise LLMError("The app's daily AI limit is used up. Capacity returns gradually, "
+                                       f"starting in about {_duration(min(exhausted.values()))}.") from e
                     log.warning("%s: switching to %s", last, alt)
                     model = alt
                 else:

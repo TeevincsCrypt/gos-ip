@@ -59,7 +59,7 @@ class Nodes:
                 break
             except LLMError as e:
                 error = str(e)
-                if "not configured" in error or "API key" in error or "retry in about" in error:
+                if "not configured" in error or "API key" in error or "daily AI limit" in error:
                     break
             except Exception as e:  # any tool or data fault must be recorded, not lost
                 error = f"{type(e).__name__}: {e}"[:500]

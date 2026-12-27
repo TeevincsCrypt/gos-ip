@@ -6,7 +6,7 @@ GOS-IP takes a public incident report and investigates it. Six AI agents split i
 
 Built for the Zyrelyx Global AI Hackathon 2026.
 
-**Live app: [gos-ip.vercel.app](https://gos-ip.vercel.app).** Choose **Continue as guest**, then **Run the demo investigation**.
+**Live app: [gos-ip.vercel.app](https://gos-ip.vercel.app).** Choose **Continue as guest**, then **Run the demo investigation**. The app shares a daily AI allowance of about 14 investigations; if it is used up, the app says so and you can resume the run later.
 
 ![Report on the 2025 Lisbon funicular crash, with corroborated claims and their quoted sources](docs/screenshots/report.png)
 
