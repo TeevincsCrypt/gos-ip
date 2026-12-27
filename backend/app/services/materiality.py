@@ -61,7 +61,7 @@ def source_factors(s: dict, known_groups: set[str]) -> list[str]:
             + ("" if s.get("page_retrieved") else ", seen only as a search excerpt"),
             "about the same incident" if s.get("same_incident") == "yes" else "possibly about this incident",
             "independent of the sources already held" if s.get("independence_group") not in known_groups
-            else f"not independent: {s.get('dependency_reason') or 'shares an origin with a known source'}",
+            else f"grouped with a source already held: {s.get('dependency_reason') or 'shares an origin with a known source'}",
             f"published {when:%d %b %Y}" if when else "publication date unknown"]
 
 
@@ -114,7 +114,7 @@ def claim_findings(before: dict, after: dict, new_keys: set[str]) -> list[dict]:
                 "statement": f"{s['publisher'] or s['domain']} {verb} the claim: {c['text']}", "quote": best["quote"],
                 "material": material, "before": {"status": old["status"], "confidence": old["confidence"]},
                 "after": {"status": new["status"], "confidence": new["confidence"]},
-                "factors": [*source_factors(s, known), f"{len(groups)} new independent group(s)",
+                "factors": [*source_factors(s, known), f"first support or opposition for this claim from {len(groups)} independent group(s)",
                             "changes the claim's status or confidence" if changed else
                             "first evidence against the claim" if material else "does not change the claim's status or confidence"]})
     return out
