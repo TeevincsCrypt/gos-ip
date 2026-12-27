@@ -30,10 +30,13 @@ The report, activity and graph screenshots show a real investigation on the live
 
 ## Watchtower and the map
 
+![The Lisbon investigation on the map: the city as a wide circle, and the panel with the narrower place that Watchtower found](docs/screenshots/map.png)
+
 - **It runs on the server.** Schedules, leases and progress are in Postgres. If the server dies in the middle of a check, the next one finishes that same check from its last saved step. The app shows when the scheduler last reported, and says so if it has stopped.
 - **Rules decide what matters.** A check compares the record before and after. Known pages, copies and unrelated pages are dropped early, so a check that finds nothing new uses no AI.
 - **Nothing is overwritten.** Each important change makes a new version with its cause and sources, marked as not reviewed until a person decides. The database refuses edits to old versions.
 - **Precision is shown honestly.** A place known only as a street, area or city is drawn as an area. Conflicting places are all shown, with their sources.
+- **Accusations are left out.** A new statement about who is suspected or prosecuted is not added. The activity log points to the source, for a person to read.
 - **Closeness is not a connection.** Nearby incidents are flagged with the reason. Only you can confirm that they are related.
 
 ## How it works
