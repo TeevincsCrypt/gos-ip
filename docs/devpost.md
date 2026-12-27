@@ -29,6 +29,8 @@ You submit a report, with optional photos or documents. Six agents then:
 
 A person then approves or rejects the report. An evidence graph links every claim to the sources behind it.
 
+After approval, **Watchtower** can keep following the incident. The server searches on a schedule, ignores copies and pages it already knows, and creates a new version only when something important changes. Old versions cannot be edited. The **geospatial intelligence** map shows where sources place each incident, how precise that is, and where they disagree. A new place found by Watchtower appears on the map, and the old one stays in the history.
+
 In one live run, I submitted a report on the 2025 Lisbon funicular crash that wrongly said more than thirty people died. GOS-IP corroborated the crash and contradicted the death toll, citing coverage that reported 15 or 16 deaths.
 
 ## How I built it
@@ -50,6 +52,7 @@ The central idea is that **the model proposes and rules decide**. Fixed code che
 ## Accomplishments
 
 - A server was stopped during an investigation, and the run resumed from its last finished stage.
+- Monitoring survives a killed server. An automated test kills the worker during a check, and a new process finishes the same check without repeating finished steps.
 - The reviewer agent can lower certainty but cannot erase evidence.
 
 ## What I learned
@@ -64,7 +67,7 @@ Agreement between agents is not evidence. Most of the reliability came from ordi
 
 ## What's next
 
-More languages, monitoring an incident as it develops, and shared review for teams.
+More languages, e-mail alerts, and shared review for teams.
 
 ## Built with
 

@@ -10,6 +10,7 @@ All agents return JSON validated against the schemas in `backend/app/schemas/age
 | Verification | Claims, evidence, places and times, earlier objections | Evidence rules | Status, explanation, gaps, misread evidence | Run stops, resumable |
 | Adversarial Reviewer | Findings, evidence, source dependencies | Requests up to 3 searches | Objections, alternatives | Continues, noted |
 | Synthesis | Everything | None | Narrative sections | Run stops, resumable |
+| Watch (monitoring only) | Approved record, new pages | Search | Search plan, proposed new facts with quotes | Check fails and is retried |
 
 ## The review loop
 
@@ -21,4 +22,5 @@ The reviewer can request more searches once by default (`MAX_REVIEW_ITERATIONS`)
 - Whether sources are independent: text overlap, links and credited origins are compared.
 - Distances and time gaps: calculated.
 - Confidence: calculated.
+- During monitoring, whether a change matters, its category, and whether anyone is notified: decided by rules.
 - Citations in the report: copied from stored records.

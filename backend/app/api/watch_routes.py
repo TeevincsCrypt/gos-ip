@@ -1,4 +1,4 @@
-"""WATCHTOWER, map, version history and notifications."""
+"""Watchtower, map, version history and notifications."""
 from typing import Literal
 from uuid import UUID
 
@@ -56,7 +56,7 @@ def _eligible(inv: dict) -> str | None:
     if inv["data_mode"] != "live":
         return "The demo uses a fixed set of fictional sources, so there is nothing new to find. Monitor a real investigation instead."
     if inv["status"] != "completed":
-        return "Approve the report first. WATCHTOWER compares new information with an approved report."
+        return "Approve the report first. Watchtower compares new information with an approved report."
     return None
 
 
@@ -148,7 +148,7 @@ async def version(version: int, request: Request, inv: dict = Depends(owned)) ->
 @router.post("/investigations/{investigation_id}/versions/{version}/review")
 async def review_version(version: int, body: Review, request: Request, inv: dict = Depends(owned)) -> dict:
     if inv["status"] != "completed" or version < 2:
-        raise HTTPException(409, "Only updates made by WATCHTOWER are reviewed here")
+        raise HTTPException(409, "Only updates made by Watchtower are reviewed here")
     if not await request.app.state.repo.review_version(str(inv["id"]), version, body.decision, body.notes or None):
         raise HTTPException(409, "This version does not exist or was already reviewed")
     return {"ok": True}

@@ -309,6 +309,7 @@ class WatchRepo:
             "(select count(*) from investigation_media m where m.investigation_id=i.id)::int uploads,"
             "(select count(distinct s.independence_group) from evidence e join sources s on s.id=e.source_id where e.investigation_id=i.id and e.accepted and e.relationship='supports')::int supporting_sources,"
             "(select count(distinct s.independence_group) from evidence e join sources s on s.id=e.source_id where e.investigation_id=i.id and e.accepted and e.relationship='contradicts')::int contradicting_sources,"
+            "(select v.review_decision is null and v.version > 1 from investigation_versions v where v.investigation_id=i.id and v.version=i.current_version) update_pending,"
             "(select w.status from monitoring_sessions w where w.investigation_id=i.id and w.status in ('active','paused')) monitoring,"
             "(select json_build_object('at',e.completed_at,'summary',e.summary) from monitoring_executions e where e.investigation_id=i.id "
             " and e.status in ('updated','no_change') order by e.started_at desc limit 1) last_check "

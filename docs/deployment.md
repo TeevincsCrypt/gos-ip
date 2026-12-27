@@ -2,7 +2,7 @@
 
 ## 1. Supabase
 
-1. Create a project. In the SQL editor, run `supabase/migrations/20261227000001_init.sql`. Do not run the local auth shim.
+1. Create a project. In the SQL editor, run the files in `supabase/migrations` in order. Do not run the local auth shim.
 2. Under Authentication, allow anonymous sign-ins so judges can continue as guests.
 3. Copy the project URL, the anon key, the service role key, and the **session pooler** connection string (port 5432).
 
@@ -12,6 +12,8 @@ Create a service from this repository with the root directory `backend`. Set:
 
 `GROQ_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SEARCH_PROVIDER`, `SEARCH_API_KEY`, `AUTH_MODE=supabase`, `CORS_ORIGINS=https://<your Vercel domain>`
 
+The Watchtower scheduler starts with the API. Keep one replica awake (serverless sleep off), or nothing is monitored. To run it as its own service, add a second service from `backend` with the start command `python -m app.worker`, and set `RUN_SCHEDULER=false` on the API. The optional limits are listed in `.env.example`.
+
 Check that `/health` returns `{"ok":true}` and `/api/status` shows `groq` and `search` as true.
 
 ## 3. Frontend on Vercel
@@ -20,4 +22,4 @@ Import the repository with the root directory `frontend`. Set `NEXT_PUBLIC_API_U
 
 ## 4. Check the live site
 
-Continue as guest, run the demo through to approval, then submit one real report and confirm that its sources open.
+Continue as guest, run the demo through to approval, then submit one real report and confirm that its sources open. Approve it and activate Watchtower: the first check should start within seconds. Restart the backend, and check that monitoring is still active.

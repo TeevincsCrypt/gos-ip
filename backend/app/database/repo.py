@@ -48,7 +48,9 @@ class Repo:
             [user_id, *(d.get(c) for c in cols)])
 
     async def get_investigation(self, inv: str, user_id: str | None = None) -> dict | None:
-        return await self._one("select * from investigations where id=%s and (%s::uuid is null or user_id=%s)",
+        return await self._one("select investigations.*, (select s.status from monitoring_sessions s where s.investigation_id=investigations.id "
+                               "and s.status in ('active','paused')) monitoring, (select v.review_decision is null and v.version > 1 from inv"
+                               "estigation_versions v where v.investigation_id=investigations.id and v.version=investigations.current_version) update_pending from investigations where id=%s and (%s::uuid is null or user_id=%s)",
                                (inv, user_id, user_id))
 
     async def list_investigations(self, user_id: str) -> list[dict]:
@@ -244,9 +246,12 @@ class Repo:
         for o in rows if me else ():
             km = geography.distance_km(me, o)
             hours = abs((me["event_at_local"] - o["event_at_local"]).total_seconds()) / 3600
-            if o is me or km > NEARBY_KM or hours > NEARBY_HOURS:
+            if o is me:
                 continue
             a, b = sorted((me["id"], o["id"]))
+            if km > NEARBY_KM or hours > NEARBY_HOURS:  # no longer close; a person's own decision is kept
+                await c.execute("delete from incident_links where investigation_a=%s and investigation_b=%s and status='possible'", (a, b))
+                continue
             factors = [f"{km:.1f} km apart", f"stated times {hours:.0f} hours apart" if me["event_has_hour"] and o["event_has_hour"]
                        else "stated dates " + (f"{round(hours / 24)} day(s) apart" if hours >= 24 else "the same or adjacent")]
             if {me["precision_level"], o["precision_level"]} & {"CITY_LEVEL", "REGION_LEVEL", "AMBIGUOUS"}:

@@ -26,5 +26,7 @@ export const get = async <T,>(path: string): Promise<T> => (await send(path)).js
 export const post = async <T,>(path: string, body?: unknown): Promise<T> =>
   (await send(path, { method: "POST", ...(body instanceof FormData ? { body } : body !== undefined
     ? { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } } : {}) })).json();
+export const patch = async <T,>(path: string, body: unknown): Promise<T> =>
+  (await send(path, { method: "PATCH", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } })).json();
 export const getBlob = async (path: string) => (await send(path)).blob();
 export const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");

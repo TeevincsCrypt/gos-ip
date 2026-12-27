@@ -32,6 +32,42 @@ A run is claimed with one atomic update, so two servers cannot execute the same 
 
 **Human review** is a LangGraph `interrupt`. The graph stays paused in the database until someone decides.
 
+## Watchtower
+
+```mermaid
+flowchart LR
+  T[Scheduler tick, every 10 s] --> C{Session due, or a check left unfinished?}
+  C -- claim with a lease --> L[Load record] --> S[Search and re-read known pages]
+  S -- nothing new --> X[Commit]
+  S --> M[Source Agent] -- none about this incident --> X
+  M --> G[Geo-Temporal Agent] --> D[Watch Agent] --> V[Verification Agent and rules]
+  V -- no material change --> X
+  V --> Y[Synthesis Agent] --> X
+```
+
+**Scheduling.** `orchestration/scheduler.py` reads what is due from `monitoring_sessions`. Railway runs one replica that never sleeps, so the loop runs inside the API and needs no second service. `python -m app.worker` runs the same loop on its own, and several can run together.
+
+| Requirement | How |
+|---|---|
+| Survives restarts | No schedule is held in memory. An execution whose lease ran out is claimed again and continues from its LangGraph checkpoint, at most 3 times |
+| No duplicate runs | `for update skip locked` and a 2-minute lease, renewed while working. The lease is checked again inside the commit, and one execution can exist per scheduled time |
+| All or nothing | Sources, claims, places, version, findings, notifications and the next run are written in one transaction |
+| Failures | Recorded, retried after 2, 4, 8... minutes, announced after 3 in a row, paused after 10 |
+| Downtime | Missed checks become one late check, recorded as late |
+| Limits | An interval is offered only if its searches fit in the daily allowance. When an allowance runs out, the check is recorded as postponed |
+
+**Materiality** is decided in `services/materiality.py`. A claim changes only when a new independent group of sources bears on it. A proposed fact needs a genuine quote, a page about this incident, and words or numbers not already on record. It is material if an official or news source states it and it is major. A fact published before the last version is new information, not a development.
+
+**Versions.** `investigation_versions` holds every report. A trigger blocks edits to everything except the review.
+
+## Geography
+
+Coordinates come only from the person reporting or from Nominatim, never from a model. Each place stores its wording, normalized name, precision, radius, geocoder, time, sources and the versions in which it was current. Two places conflict when the gap between their areas is over 1.5 km, so a bridge does not conflict with its own city. The best supported place is marked, and the others stay visible.
+
+PostGIS is available on Supabase but not enabled. A user has at most a few hundred places, all loaded at once, so plain columns with range checks are enough.
+
+Event time, publication time and submission time are separate filters. Event time comes from the sources, else from the report, and is never replaced by a publication date.
+
 ## Evidence rules
 
 Each independent group of sources counts once, at its strongest weight: official 1.5, news 1.0, others 0.5. The weight is halved if the match to the incident is uncertain, and halved again if only a search excerpt was available. Pages published before the incident do not count.

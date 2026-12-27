@@ -17,7 +17,8 @@ export function InvestigationTable({ rows }: { rows: Investigation[] }) {
                 <Link href={`/investigations/${r.id}`} className="font-medium hover:underline">{r.title}</Link>
                 <div className="text-muted">{words(r.category)}{r.reported_location ? `, ${r.reported_location}` : ""}{r.data_mode === "synthetic_demo" ? " (synthetic demo)" : ""}</div>
               </td>
-              <td className="px-4 py-3"><RunBadge status={r.status} /></td>
+              <td className="px-4 py-3"><RunBadge status={r.status} updated={r.update_pending} />
+                {r.monitoring && <div className="text-muted">{r.monitoring === "active" ? "Monitored" : "Monitoring paused"}</div>}</td>
               <td className="px-4 py-3 text-soft">{r.overall_confidence ? confidenceLabel[r.overall_confidence] : "Not assessed"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-muted">{when(r.created_at)}</td>
             </tr>

@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
 import { getBlob, message, post } from "@/lib/api";
 import { safeUrl, when, words } from "@/lib/labels";
-import type { Detail, Media, Report, ReportClaim, ReportEvidence } from "@/lib/types";
+import type { Detail, Investigation, Media, Report, ReportClaim, ReportEvidence, Version } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 import { ClaimBadge, ConfidenceMeter, Loading, Notice } from "./ui";
 
@@ -70,38 +70,55 @@ function Upload({ id, m }: { id: string; m: Media }) {
   );
 }
 
-export function ReviewPanel({ id, sensitive, onReviewed }: { id: string; sensitive: number; onReviewed: () => void }) {
+export function ReviewPanel({ id, sensitive, onReviewed, update }: { id: string; sensitive: number; onReviewed: () => void; update?: Version }) {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function decide(decision: "approved" | "rejected") {
     setBusy(true);
     setError(null);
-    try { await post(`/investigations/${id}/review`, { decision, notes }); onReviewed(); } catch (e) { setError(message(e)); setBusy(false); }
+    try { await post(`/investigations/${id}${update ? `/versions/${update.version}` : ""}/review`, { decision, notes }); onReviewed(); } catch (e) { setError(message(e)); setBusy(false); }
   }
   return (
     <section className="rounded-xl border border-doubt/60 bg-card p-5">
-      <h2 className="text-lg font-medium">This report needs your review</h2>
+      <h2 className="text-lg font-medium">{update ? `Watchtower updated this report. Version ${update.version} needs your review` : "This report needs your review"}</h2>
+      {update && <><p className="mt-1 text-sm text-soft">Version {update.version - 1} is unchanged in the History tab. These changes were made automatically:</p><Bullets items={update.changes.map((c) => c.statement)} /></>}
       <p className="mt-1 text-sm text-soft">It is a draft until you decide.{sensitive > 0 && ` It covers ${sensitive} sensitive ${sensitive === 1 ? "claim" : "claims"} about casualties, cause or blame.`} Check the sources first.</p>
       <label className="mt-4 block text-sm">Review notes (optional)<textarea className="field mt-1" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
       {error && <p role="alert" className="mt-2 text-sm text-contra">{error}</p>}
-      <div className="mt-4 flex gap-3"><button className="btn-primary" disabled={busy} onClick={() => decide("approved")}>Approve report</button><button className="btn-quiet" disabled={busy} onClick={() => decide("rejected")}>Reject report</button></div>
+      <div className="mt-4 flex gap-3"><button className="btn-primary" disabled={busy} onClick={() => decide("approved")}>{update ? "Approve update" : "Approve report"}</button><button className="btn-quiet" disabled={busy} onClick={() => decide("rejected")}>{update ? "Reject update" : "Reject report"}</button></div>
     </section>
   );
 }
 
 export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => void }) {
-  const { data, error } = useLoad<Detail>(`/investigations/${id}`);
+  const { data, error, reload } = useLoad<Detail>(`/investigations/${id}`);
   if (error) return <Notice tone="contra">{error}</Notice>;
   if (!data) return <Loading what="the report" />;
   if (!data.report) return <Notice>No report was saved for this investigation.</Notice>;
   const r: Report = data.report.report_json;
   const inv = data.investigation;
+  const latest = data.versions?.[0];
+  const pending = inv.status === "completed" && latest && latest.version > 1 ? latest : null;
+  const approved = data.versions?.find((v) => v.review_decision === "approved");
+  return (
+    <div className="space-y-8">
+      {inv.status === "awaiting_review" && <ReviewPanel id={id} sensitive={r.claims.filter((c) => c.sensitive).length} onReviewed={onReviewed} />}
+      {pending && !pending.review_decision && <ReviewPanel id={id} update={pending} sensitive={r.claims.filter((c) => c.sensitive).length} onReviewed={() => { reload(); onReviewed(); }} />}
+      {pending?.review_decision === "rejected" && <Notice tone="contra">You rejected version {pending.version}, shown below. {approved ? `The last approved version is ${approved.version}, in the History tab.` : ""}</Notice>}
+      {inv.review_notes && <Notice>Reviewer&apos;s notes: {inv.review_notes}</Notice>}
+      <ReportBody id={id} r={r} markdown={data.report.report_markdown} inv={inv} media={data.media} />
+    </div>
+  );
+}
+
+/** One version of a report, current or past. */
+export function ReportBody({ id, r, markdown, inv, media }: { id: string; r: Report; markdown: string; inv: Investigation; media: Media[] }) {
   const byKey = new Map(r.claims.map((c) => [c.key, c]));
   const groups = [["Corroborated claims", r.groups.corroborated], ["Contradictory findings", r.groups.contradictory], ["Unverified claims", r.groups.unverified]] as const;
 
   function download() {
-    const url = URL.createObjectURL(new Blob([data!.report!.report_markdown], { type: "text/markdown" }));
+    const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown" }));
     Object.assign(document.createElement("a"), { href: url, download: "gos-ip-report.md" }).click();
     URL.revokeObjectURL(url);
   }
@@ -109,8 +126,6 @@ export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => v
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
     <div className="min-w-0 space-y-8">
-      {inv.status === "awaiting_review" && <ReviewPanel id={id} sensitive={r.claims.filter((c) => c.sensitive).length} onReviewed={onReviewed} />}
-      {inv.review_notes && <Notice>Reviewer&apos;s notes: {inv.review_notes}</Notice>}
       {r.limitations.length > 0 && <Notice tone="doubt"><div><p className="font-medium">Parts of this investigation did not complete</p><Bullets items={r.limitations} /></div></Notice>}
 
       <section>
@@ -152,7 +167,7 @@ export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => v
       {r.interpretations.length > 0 && <Section title="AI-generated interpretations"><p className="text-sm text-muted">Inferences, not findings.</p><Bullets items={r.interpretations} /></Section>}
       {r.unresolved_questions.length > 0 && <Section title="Open questions"><Bullets items={r.unresolved_questions} /></Section>}
       {r.next_steps.length > 0 && <Section title="Suggested next steps"><Bullets items={r.next_steps} /></Section>}
-      {data.media.length > 0 && <Section title="Uploaded files"><div className="flex flex-wrap gap-6">{data.media.map((m) => <Upload key={m.id} id={id} m={m} />)}</div></Section>}
+      {media.length > 0 && <Section title="Uploaded files"><div className="flex flex-wrap gap-6">{media.map((m) => <Upload key={m.id} id={id} m={m} />)}</div></Section>}
     </div>
     <nav aria-label="Claims" className="hidden self-start text-sm lg:sticky lg:top-6 lg:block">
       <h2 className="font-medium">Claims at a glance</h2>

@@ -304,10 +304,11 @@ def result(state: dict) -> dict:
         report = (rep, synthesis_agent.to_markdown(rep))
         keep["final_report"] = rep
     n, m = len(state["findings"]), sum(f["material"] for f in state["findings"])
+    count = lambda k, what: f"{k} {what}{'' if k == 1 else 's'}"  # noqa: E731
     if changed:
-        summary = f"Investigation updated: {m} material finding(s) from {len(keys)} new source(s)"
+        summary = f"{count(m, 'material finding')} from {count(len(keys), 'new source')}"
     elif keys:
-        summary = f"No material change. {len(keys)} new source(s) added to the record" + (f", {n} minor finding(s)" if n else "")
+        summary = f"No material change. {count(len(keys), 'new source')} added to the record" + (f", {count(n, 'minor finding')}" if n else "")
     else:
         summary = "No material change. Nothing new was found"
     return {"state": keep, "new_sources": [s for s in keep["sources"] if s["key"] in keys],

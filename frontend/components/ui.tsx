@@ -27,8 +27,9 @@ export function ClaimBadge({ status }: { status: ClaimStatus }) {
   return <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${toneText[s.tone]}`}><Glyph tone={s.tone} partial={status === "PARTIALLY_CORROBORATED"} />{s.label}</span>;
 }
 
-export function RunBadge({ status }: { status: InvestigationStatus }) {
-  const s = runStatus[status];
+/** `updated`: the newest version was written by Watchtower and nobody has reviewed it, so "Approved" would mislead. */
+export function RunBadge({ status, updated }: { status: InvestigationStatus; updated?: boolean | null }) {
+  const s = updated ? { label: "Update needs review", tone: "doubt" as const } : runStatus[status];
   return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm ${toneText[s.tone]}`}><Glyph tone={s.tone} />{s.label}</span>;
 }
 

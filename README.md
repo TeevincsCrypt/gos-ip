@@ -4,6 +4,8 @@
 
 GOS-IP takes a public incident report and investigates it. Six AI agents split it into claims, search for independent sources, compare places and times, weigh the evidence, attack their own conclusions, and write an assessment. Every claim keeps its evidence trail, and a person approves or rejects the result.
 
+Two capabilities build on the approved report. **Watchtower** keeps following the incident from the server and reports what changes. **Geospatial intelligence** maps where sources say it happened, how precisely, and where they disagree. When Watchtower finds a new place, the map shows it and the earlier one stays in the history.
+
 Built for the Zyrelyx Global AI Hackathon 2026.
 
 **Live app: [gos-ip.vercel.app](https://gos-ip.vercel.app).** Choose **Continue as guest**, then **Run the demo investigation**. The app shares a daily AI allowance of about 14 investigations; if it is used up, the app says so and you can resume the run later.
@@ -25,6 +27,14 @@ The report, activity and graph screenshots show a real investigation on the live
 - **Copies count once.** Syndicated text, shared origins, links and same-publisher pages are grouped before anything is called corroborated.
 - **An agent argues the other side.** The Adversarial Reviewer can object, lower certainty and order more searches. It cannot raise certainty, or erase evidence that is on record.
 - **Runs survive failure.** LangGraph checkpoints to Postgres after every stage. A stopped run resumes without repeating finished stages.
+
+## Watchtower and the map
+
+- **It runs on the server.** Schedules, leases and progress are in Postgres. If the server dies in the middle of a check, the next one finishes that same check from its last saved step. The app shows when the scheduler last reported, and says so if it has stopped.
+- **Rules decide what matters.** A check compares the record before and after. Known pages, copies and unrelated pages are dropped early, so a check that finds nothing new uses no AI.
+- **Nothing is overwritten.** Each important change makes a new version with its cause and sources, marked as not reviewed until a person decides. The database refuses edits to old versions.
+- **Precision is shown honestly.** A place known only as a street, area or city is drawn as an area. Conflicting places are all shown, with their sources.
+- **Closeness is not a connection.** Nearby incidents are flagged with the reason. Only you can confirm that they are related.
 
 ## How it works
 
@@ -51,7 +61,7 @@ Needs Python 3.13, Node 22, Postgres 16 and a Groq API key.
 
 ```bash
 createdb gosip
-psql gosip -f backend/scripts/local_auth_shim.sql -f supabase/migrations/20261227000001_init.sql
+psql gosip -f backend/scripts/local_auth_shim.sql -f supabase/migrations/20261227000001_init.sql -f supabase/migrations/20261227000002_watchtower_geospatial.sql
 cp .env.example .env
 ```
 
@@ -77,7 +87,7 @@ cd backend && TEST_DATABASE_URL=postgresql://localhost/gosip_test .venv/bin/pyte
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-The backend tests use a real Postgres database, prepared like the one above. Only the model is replaced, by a scripted stand-in.
+The backend tests use a real Postgres database, prepared like the one above. The model is replaced by a scripted stand-in, and the monitoring tests also script the web pages and the geocoder. One test kills a real worker process with `SIGKILL` during a check and verifies that a new process finishes it.
 
 ## Limitations
 
@@ -85,6 +95,9 @@ The backend tests use a real Postgres database, prepared like the one above. Onl
 - Copy detection compares text, publishers, credited origins and links. A rewritten story that credits nobody can still look independent.
 - Uploads are described, never authenticated, and never count as corroboration. Video is not supported.
 - Paywalled pages and pages built with JavaScript may yield only a search excerpt, which counts for half.
+- Watchtower follows real investigations that were approved, not the demo. It shares a daily allowance of 120 searches and 60 AI calls, and postpones checks when it is used up. Notifications appear only in the app.
+- Watchtower finds what the search provider has indexed. A 15-minute interval is how often it looks, not how fast news appears.
+- Map patterns count reports made to GOS-IP. They do not measure how often incidents happen.
 - Groq's free tier allows about 14 investigations a day. A run waits when it reaches the per-minute limit.
 
 ## Origin

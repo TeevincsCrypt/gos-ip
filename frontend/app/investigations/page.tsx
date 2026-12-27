@@ -13,7 +13,7 @@ export default function History() {
   return (
     <Shell>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-medium sm:text-4xl">Investigation history</h1>
+        <h1 className="text-3xl font-medium sm:text-4xl">Investigations</h1>
         <input type="search" aria-label="Search by title or location" placeholder="Search by title or location" className="field max-w-xs" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="mt-6">

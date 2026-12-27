@@ -115,11 +115,12 @@ def location_findings(before: dict, after: dict, new_keys: set[str]) -> list[dic
     known = {s["independence_group"] for s in before["sources"]}
     out = []
 
-    def add(statement: str, point: dict, why: str) -> None:
+    def add(statement: str, point: dict, why: str, moved: bool = True) -> None:
         keys = sorted(new_keys & set(point["source_keys"]))
         s = max((src[k] for k in keys), key=weight, default=None)
         out.append({"category": "LOCATION_UPDATE", "claim_key": None, "statement": statement, "source_keys": keys, "quote": None,
-                    "material": s is not None and weight(s) >= 0.5, "before": _place(old), "after": _place(point),
+                    "material": s is not None and weight(s) >= 0.5, "before": _place(old) if moved else None,
+                    "after": _place(point) if moved else {"alternative": _place(point)},  # the best supported place did not change
                     "factors": [*(source_factors(s, known) if s else []), why]})
 
     if new and not old:
@@ -133,7 +134,7 @@ def location_findings(before: dict, after: dict, new_keys: set[str]) -> list[dic
     for p in b.get("points", []):
         fresh = all(distance_km(p, q) >= 0.05 for q in a.get("points", []))
         if p.get("conflicts") and fresh and p is not new and new_keys & set(p["source_keys"]):
-            add(f"A source gives a different location: {short_name(p)}", p, "conflicts with a place already on record. Both are kept")
+            add(f"A source gives a different location: {short_name(p)}", p, "conflicts with a place already on record. Both are kept", moved=False)
     return out
 
 

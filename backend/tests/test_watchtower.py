@@ -409,7 +409,7 @@ async def test_new_place_updates_the_map_and_keeps_the_old_one(api, world):
     assert past and past[0]["original_text"] == "Riverside Depot" and past[0]["conflicts"] is False
     assert any(n["kind"] == "location_update" for n in (await notes(api))["items"])
     i = m["incidents"][0]
-    assert i["monitoring"] == "active" and i["contradicting_sources"] == 1 and i["supporting_sources"] == 1 and "updated" in i["last_check"]["summary"]
+    assert i["monitoring"] == "active" and i["contradicting_sources"] == 1 and i["supporting_sources"] == 1 and "material finding" in i["last_check"]["summary"]
     assert {s["url"] for s in m["sources"]} == {world.pages[0]["url"], ELSEWHERE["url"]}
 
 
@@ -449,6 +449,20 @@ async def test_new_nearby_report_is_announced_once(api, world):
     await check(api, a)
     kinds = [n["kind"] for n in (await notes(api))["items"]]
     assert kinds == ["nearby_report"]
+
+
+async def test_nearby_flag_disappears_when_new_evidence_moves_the_place(api, world):
+    world.pages[0] = {**world.pages[0], "times": [("Monday", "2026-12-21")]}
+    a = await monitored(api)
+    await investigated(api, title="Smoke near the depot")
+    assert len((await api.get("/api/map")).json()["links"]) == 1
+    world.pages.append(page("clock", "Clock News", "The operator's own log shows that the alarm was raised on 2 December, long before the first reports.",
+                            times=[("2 December", "2026-12-02")]))
+    world.pages.append(page("log", "Harbour Post", "Harbour Post has seen a fire service record that also dates the call to 2 December this year.",
+                            times=[("2 December", "2026-12-02")]))
+    w = await check(api, a)
+    assert any(f["category"] == "TIMELINE_UPDATE" for f in w["findings"])
+    assert (await api.get("/api/map")).json()["links"] == []
 
 
 async def test_demo_places_never_reach_the_real_map(api, world):
