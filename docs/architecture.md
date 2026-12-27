@@ -40,7 +40,7 @@ Each independent group of sources counts once, at its strongest weight: official
 |---|---|
 | Corroborated | 2 or more independent groups in support, total weight at least 1.5, none against |
 | Partially corroborated | Support that falls short of the above, or outweighs opposition 2 to 1 |
-| Conflicting | Evidence on both sides |
+| Conflicting | Evidence on both sides, unless one side has a weight of at least 1.5 and is 4 times heavier. That side then decides the status, and the dissenting source stays in the report |
 | Contradicted | Evidence against and none in support, or outweighing it 2 to 1 |
 | Unverified or insufficient | No adequate evidence either way |
 

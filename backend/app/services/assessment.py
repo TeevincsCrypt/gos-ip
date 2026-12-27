@@ -6,6 +6,7 @@ internal heuristic computed here, never by the model, and is not a probability.
 from datetime import datetime
 
 WEIGHTS = {"official": 1.5, "news": 1.0, "community": 0.5, "social": 0.5, "other": 0.5}
+LOPSIDED = 4  # one side is this many times heavier
 RANK = {"INSUFFICIENT": 0, "LOW": 1, "MODERATE": 2, "HIGH": 3}
 CERTAINTY = {"CORROBORATED": 3, "CONTRADICTED": 3, "PARTIALLY_CORROBORATED": 2, "CONFLICTING": 1,
              "UNVERIFIED": 0, "INSUFFICIENT_EVIDENCE": 0}
@@ -57,9 +58,12 @@ def permitted_status(proposed: str, t: dict) -> tuple[str, str | None]:
             return proposed, None
         if proposed == "PARTIALLY_CORROBORATED" and ws >= 2 * wc:
             return proposed, None
-        if proposed == "CONFLICTING":
-            return proposed, None
-        return "CONFLICTING", "sources both support and contradict this claim"
+        # A weak dissenting source stays on record, but does not cancel out much stronger evidence.
+        if wc >= LOPSIDED * ws and wc >= 1.5:
+            return "CONTRADICTED", "the evidence against this claim far outweighs the evidence for it"
+        if ws >= LOPSIDED * wc and ws >= 1.5:
+            return "PARTIALLY_CORROBORATED", "the evidence for this claim far outweighs the evidence against it"
+        return "CONFLICTING", None if proposed == "CONFLICTING" else "sources both support and contradict this claim"
     if c:
         if proposed in ("UNVERIFIED", "INSUFFICIENT_EVIDENCE") and wc >= 1.5:
             return "CONTRADICTED", "an official source or several independent sources contradict this claim"

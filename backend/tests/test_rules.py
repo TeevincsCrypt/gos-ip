@@ -79,6 +79,16 @@ def test_both_sides_are_conflicting_and_capped():
     assert level in ("LOW", "INSUFFICIENT") and factors
 
 
+@pytest.mark.parametrize("proposed", ["CONFLICTING", "CORROBORATED", "UNVERIFIED"])
+def test_a_weak_dissenter_does_not_cancel_strong_evidence(proposed):
+    rumour, official = {"forum": 0.25}, {"fire service": 1.5}
+    assert permitted_status(proposed, {"supports": rumour, "contradicts": official})[0] == "CONTRADICTED"
+    assert permitted_status(proposed, {"supports": {"a": 1.0, "b": 1.5}, "contradicts": rumour})[0] == "PARTIALLY_CORROBORATED"
+    # Close or thin disagreements stay conflicting.
+    assert permitted_status(proposed, {"supports": {"a": 0.5}, "contradicts": official})[0] == "CONFLICTING"
+    assert permitted_status(proposed, {"supports": rumour, "contradicts": {"a": 1.0}})[0] == "CONFLICTING"
+
+
 def test_other_incidents_old_pages_and_uploads_are_ignored():
     s = [src("S1", same_incident="no"), src("S2", published_at="2020-01-01")]
     e = [ev("C1", "S1", "supports"), ev("C1", "S2", "supports"), ev("C1", None, "context")]

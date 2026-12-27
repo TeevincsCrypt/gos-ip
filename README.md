@@ -6,6 +6,16 @@ GOS-IP takes a public incident report and investigates it. Six AI agents split i
 
 Built for the Zyrelyx Global AI Hackathon 2026.
 
+**Live app: [gos-ip.vercel.app](https://gos-ip.vercel.app).** Choose **Continue as guest**, then **Run the demo investigation**.
+
+![Report on the 2025 Lisbon funicular crash, with corroborated claims and their quoted sources](docs/screenshots/report.png)
+
+| Agent activity | Evidence graph |
+|---|---|
+| ![Each agent's result, time, model and token use, beside the sources found](docs/screenshots/activity.png) | ![Claims linked to the sources that support or contradict them](docs/screenshots/evidence-graph.png) |
+
+These screenshots show a real investigation on the live app. The report wrongly said that more than thirty people died, and the agents contradicted it from news coverage.
+
 ## What is different
 
 - **The model proposes, rules decide.** An agent suggests a status for each claim. Fixed rules in [`assessment.py`](backend/app/services/assessment.py) check it against the recorded evidence, and can overrule it in either direction.
