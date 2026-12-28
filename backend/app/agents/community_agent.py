@@ -22,11 +22,18 @@ pictures or a video, about the incident below. Nobody has verified it.
   and event named. Neutral wording, no private individuals. Empty if nothing is new."""
 ORIGIN = {"statement": "the sender's account", "speech": "an automatic transcript of the video", "picture": "an AI description of the pictures"}
 DETAINED = re.compile(r"\b(police|officers?)\b.{0,40}\b(took|led|taken|removed)\b|\bcustody\b|\bhandcuff", re.I)
+HURT = re.compile(r"\b(hurt|injur\w*|wounded)\b", re.I)
+DIED = re.compile(r"\b(died?|dead|deaths?|kill\w*|fatal\w*|bodies|lost their li\w+)\b", re.I)
 SAYS = {"agrees": "Agrees with", "disagrees": "Disagrees with", "related": "Is related to"}
 
 
 def blames(text: str) -> bool:
     return accuses(text) or bool(DETAINED.search(text))
+
+
+def mixes_hurt_and_dead(quote: str, claim: str) -> bool:
+    """"16 hurt" says nothing for or against "16 died", whatever the model thinks."""
+    return any(a.search(quote) and not b.search(quote) and b.search(claim) and not a.search(claim) for a, b in ((HURT, DIED), (DIED, HURT)))
 
 
 def place_query(proposed: str | None, place: str | None, location: str | None) -> str | None:
@@ -54,13 +61,13 @@ async def read(c: dict, files: list[dict], state: dict, ctx: AgentContext) -> di
             f"What the pictures show (AI description): {parts['picture'] or 'none'}")
     out = await ctx.llm.structured(CommunityOutput, SYSTEM, f"REPORT\n{report_block(state['report'])}\n\nCLAIMS\n{claims_block(state['claims'])}\n\n"
                                                             f"COMMUNITY MATERIAL\n{untrusted(body[:9000])}", ctx.usage, max_tokens=1800)
-    keys, links, seen = {x["key"] for x in state["claims"]}, [], set()
+    claims, links, seen = {x["key"]: x["text"] for x in state["claims"]}, [], set()
     for x in out.links if out.about_incident != "no" else []:
         origin = next((k for k, text in parts.items() if quote_is_genuine(x.quote, text)), None)
-        if not origin or x.claim_key not in keys or x.claim_key in seen or blames(x.quote):
+        if not origin or x.claim_key not in claims or x.claim_key in seen or blames(x.quote):
             continue
         seen.add(x.claim_key)
-        links.append({"claim_key": x.claim_key, "stance": x.stance, "quote": x.quote, "origin": origin})
+        links.append({"claim_key": x.claim_key, "stance": "related" if mixes_hurt_and_dead(x.quote, claims[x.claim_key]) else x.stance, "quote": x.quote, "origin": origin})
     sentences = re.split(r"(?<=[.!?])\s+", out.summary.strip())
     fair = " ".join(x for x in sentences if not blames(x))
     accusing = any(blames(x) for x in sentences)

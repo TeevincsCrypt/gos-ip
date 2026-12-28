@@ -104,7 +104,7 @@ The backend tests use a real Postgres database, prepared like the one above. The
 
 - Confidence is an internal rating with a published formula. It is not a probability.
 - Copy detection compares text, publishers, credited origins and links. A rewritten story that credits nobody can still look independent.
-- Uploads are described, never authenticated, and never count as corroboration. The report form takes no video; the community form takes one of up to 60 seconds, of which three frames and the speech are read.
+- Uploads are described, never authenticated, and never count as corroboration. The report form takes no video; the community form takes one of up to 60 seconds, of which three frames and the speech are read. Transcripts can contain errors, mostly in names of places.
 - Nobody can tell from a submission whether a photo, video or account is genuine, and GOS-IP does not try. It does not detect AI-generated media, and it does not blur faces.
 - One sender on several networks can get around the daily limit. That wastes the owner's time, but cannot move a rating.
 - Paywalled pages and pages built with JavaScript may yield only a search excerpt, which counts for half.

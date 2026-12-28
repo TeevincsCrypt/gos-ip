@@ -7,7 +7,7 @@ import psycopg
 import pytest
 from PIL import ExifTags, Image
 
-from app.agents.community_agent import blames, place_query, read
+from app.agents.community_agent import blames, mixes_hurt_and_dead, place_query, read
 from app.config import get_settings
 from app.main import app
 from app.orchestration.intake import Intake
@@ -300,6 +300,14 @@ async def test_accusations_are_not_repeated(api, crowd):
     api.llm.CommunityOutput = lambda _: A.CommunityOutput(summary="The sender saw smoke. They say the owner is to be blamed.", about_incident="yes",
                                                           geocoding_query=None, search_queries=[], links=[])
     assert (await read(c, [], state, AgentContext(api.llm, get_settings())))["summary"] == "The sender saw smoke. A part about who is to blame was left out."
+
+
+def test_hurt_is_not_dead():
+    """The real model marked "sixteen people were hurt" as disagreeing with "16 fatalities"."""
+    assert mixes_hurt_and_dead("About sixteen people were hurt.", "The crash resulted in 16 fatalities.")
+    assert mixes_hurt_and_dead("Two people died.", "Two people were injured.")
+    assert not mixes_hurt_and_dead("three people were hurt", "Nobody was injured.")
+    assert not mixes_hurt_and_dead("two died, nine were hurt", "Two people died.")
 
 
 def test_detention_and_vague_places_are_caught():
