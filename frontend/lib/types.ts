@@ -33,6 +33,7 @@ export interface Report {
   temporal: { times?: { expression: string; normalized_local_time: string | null; source_key: string | null }[]; findings?: string[]; concerns?: string[]; conflict?: boolean };
   sources: { key: string; title: string; publisher: string | null; domain: string; url: string; published_at: string | null; retrieved_at: string; source_type: string; page_retrieved: boolean; independence_group: string; dependency_reason: string | null }[];
   adversarial: { summary: string; challenges: { claim_key: string; challenge: string; reasoning: string; missing_evidence: string; recommendation: string; should_revise: boolean }[]; alternatives: string[]; additional_rounds: number };
+  community?: CommunityEntry[];
   geographic_assessment: string; timeline_assessment: string; source_reliability_assessment: string;
   interpretations: string[]; unresolved_questions: string[]; next_steps: string[]; limitations: string[];
 }
@@ -50,7 +51,7 @@ export interface Dashboard {
 export interface SystemStatus { groq: boolean; search: boolean; search_provider: string | null }
 
 export type Precision = "EXACT_LOCATION" | "APPROXIMATE_LOCATION" | "AREA_LEVEL" | "CITY_LEVEL" | "REGION_LEVEL" | "AMBIGUOUS";
-export type FindingCategory = "NEW_INFORMATION" | "CORROBORATION" | "CONTRADICTION" | "CORRECTION" | "LOCATION_UPDATE" | "TIMELINE_UPDATE" | "DEVELOPMENT";
+export type FindingCategory = "NEW_INFORMATION" | "CORROBORATION" | "CONTRADICTION" | "CORRECTION" | "LOCATION_UPDATE" | "TIMELINE_UPDATE" | "DEVELOPMENT" | "COMMUNITY_REPORT";
 export interface Change { category: FindingCategory; statement: string; claim_key: string | null; source_keys: string[]; quote: string | null; before: Record<string, unknown> | null; after: Record<string, unknown> | null; factors: string[] }
 export interface Version { version: number; reason: string; changes: Change[]; overall_confidence: Confidence; review_decision: "approved" | "rejected" | null; review_notes: string | null; reviewed_at: string | null; created_at: string }
 export interface VersionDetail extends Version { report_json: Report; report_markdown: string }
@@ -81,16 +82,30 @@ export interface Notification {
   category: FindingCategory | null; version: number | null; sources: { key: string; title: string; url: string }[];
 }
 
+export interface CommunityEntry { number: number; contribution_id: string; summary: string; basis: "witnessed" | "received"; about_incident: "yes" | "uncertain" | "no"; place: string | null; observed: string | null; photos: number; videos: number; links: CommunityLink[] }
+export interface CommunityLink { claim_key: string; stance: "agrees" | "disagrees" | "related"; quote: string; origin: "statement" | "speech" | "picture" }
+export interface PublicForm { title: string; note: string; max_mb: number; max_photos: number; max_seconds: number }
+export interface ContributionFile {
+  id: string; kind: "image" | "video"; media_type: string; duration_s: number | null; embedded_date: string | null; also_in: number | null;
+  extracted: { visual_description?: string; transcript?: string; language?: string | null; has_sound?: boolean; picture_error?: string; sound_error?: string };
+}
+export interface Contribution {
+  id: string; number: number; status: "pending" | "queued" | "processing" | "added" | "declined" | "failed"; basis: "witnessed" | "received"; statement: string; place_text: string | null; place_name: string | null;
+  precision_level: Precision | null; observed_date: string | null; observed_time: string | null; error_message: string | null; version: number | null; created_at: string; decided_at: string | null; files: ContributionFile[];
+  analysis: { summary: string; accuses: boolean; about_incident: "yes" | "uncertain" | "no"; links: CommunityLink[]; search_queries: string[]; place_note?: string | null } | null;
+}
+export interface Community { link: { token: string; title: string; note: string; created_at: string } | null; items: Contribution[]; ineligible: string | null; update_pending: boolean; scheduler: Scheduler }
+
 export interface MapIncident {
   id: string; title: string; category: string; status: InvestigationStatus; overall_confidence: Confidence | null; reported_location: string | null;
   event_at_local: string | null; event_basis: "sources" | "report" | null; event_has_hour: boolean | null; created_at: string; updated_at: string; current_version: number;
-  summary: string | null; uploads: number; supporting_sources: number; contradicting_sources: number; monitoring: "active" | "paused" | null; update_pending?: boolean | null;
+  summary: string | null; uploads: number; community_reports?: number; supporting_sources: number; contradicting_sources: number; monitoring: "active" | "paused" | null; update_pending?: boolean | null;
   last_check: { at: string; summary: string } | null;
 }
 export interface MapLocation {
   id: string; investigation_id: string; original_text: string; normalized_name: string | null; latitude: number; longitude: number; precision_level: Precision; radius_km: number;
-  place_type: string | null; origin: "extracted" | "supplied"; stated_by_report: boolean; source_keys: string[]; independent_groups: number;
-  verification: "stated_by_several" | "stated_by_one" | "report_only"; conflicts: boolean; is_primary: boolean; geocoder: string; geocoded_at: string | null; first_version: number; last_version: number | null;
+  place_type: string | null; origin: "extracted" | "supplied" | "community"; stated_by_report: boolean; source_keys: string[]; independent_groups: number;
+  verification: "stated_by_several" | "stated_by_one" | "report_only" | "community"; conflicts: boolean; is_primary: boolean; geocoder: string; geocoded_at: string | null; first_version: number; last_version: number | null;
 }
 export interface IncidentLink { id: string; investigation_a: string; investigation_b: string; status: "possible" | "confirmed" | "dismissed"; distance_km: number; hours_apart: number; factors: string[] }
 export interface MapData {

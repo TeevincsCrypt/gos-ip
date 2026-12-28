@@ -14,6 +14,8 @@ Create a service from this repository with the root directory `backend`. Set:
 
 The Watchtower scheduler starts with the API. Keep one replica awake (serverless sleep off), or nothing is monitored. To run it as its own service, add a second service from `backend` with the start command `python -m app.worker`, and set `RUN_SCHEDULER=false` on the API. The optional limits are listed in `.env.example`.
 
+Accepted community reports are read by the same scheduler. Video needs no system package: `imageio-ffmpeg` brings its own `ffmpeg`.
+
 Check that `/health` returns `{"ok":true}` and `/api/status` shows `groq` and `search` as true.
 
 ## 3. Frontend on Vercel

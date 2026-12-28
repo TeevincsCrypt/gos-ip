@@ -12,5 +12,6 @@ pyjwt[crypto]
 trafilatura
 pypdf
 pillow
+imageio-ffmpeg
 pytest
 pytest-asyncio

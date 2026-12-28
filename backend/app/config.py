@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
     groq_fast_model: str = "openai/gpt-oss-20b"
     groq_vision_model: str = "qwen/qwen3.8-27b"
+    groq_audio_model: str = "whisper-large-v3-turbo"
     database_url: str = "postgresql://postgres@localhost:5432/gosip"
     supabase_url: str = ""
     supabase_anon_key: str = ""
@@ -40,6 +41,11 @@ class Settings(BaseSettings):
     watch_daily_ai_calls: int = 60
     watch_reserved_search_credits: int = 150  # stop monitoring searches when the provider has fewer left this month
     watch_max_sessions_per_user: int = 5
+
+    # Community evidence
+    community_per_sender_per_day: int = 10
+    community_waiting_per_link: int = 50   # submissions that may wait for review before the link stops taking more
+    community_max_bytes: int = 40 * 1024 * 1024  # one submission; Supabase's free plan stores files up to 50 MB
 
 
 @lru_cache

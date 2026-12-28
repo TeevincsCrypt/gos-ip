@@ -21,8 +21,14 @@ class FakeLLM:
         self.calls: list[str] = []
         self.always_followup = True
 
-    async def describe_image(self, data_url, usage):
+    async def describe_image(self, data_url, usage, *, stills=False):
+        self.calls.append("describe_stills" if stills else "describe_image")
         return "A row of buildings with smoke."
+
+    async def transcribe(self, flac, usage):
+        self.calls.append("transcribe")
+        assert flac.startswith(b"fLaC")
+        return {"text": "Three people were carried out of the depot.", "language": "english"}
 
     async def structured(self, output, system, user, usage, *, fast=False, max_tokens=0, effort="low"):
         name = output.__name__

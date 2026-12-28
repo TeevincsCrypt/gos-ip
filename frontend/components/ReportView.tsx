@@ -14,6 +14,8 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 );
 const Bullets = ({ items }: { items: string[] }) => <ul className="list-disc space-y-1.5 pl-5">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 
+const community = (e: ReportEvidence) => !e.source_key && /^Community report \d+$/.test(e.title ?? "");
+
 function EvidenceList({ label, items, tone, alone }: { label: string; items: ReportEvidence[]; tone: string; alone: boolean }) {
   if (!items.length) return null;
   return (
@@ -22,8 +24,8 @@ function EvidenceList({ label, items, tone, alone }: { label: string; items: Rep
       <ul className={`mt-2 text-sm ${alone ? "grid gap-x-6 gap-y-3 md:grid-cols-2" : "space-y-3"}`}>
         {items.map((e) => (
           <li key={e.evidence_key} className="min-w-0 text-soft [overflow-wrap:anywhere]">
-            {e.quote ? <q>{e.quote}</q> : e.description}
-            <div className="text-muted">{e.source_key ? `${e.source_key}, ` : "Upload, unverified origin: "}{safeUrl(e.url) ? <a className="underline hover:text-text" href={safeUrl(e.url)} target="_blank" rel="noopener noreferrer">{e.title}</a> : e.title}</div>
+            {e.quote ? <q>{e.quote}</q> : e.description}{e.quote && community(e) && <span className="block">{e.description}.</span>}
+            <div className="text-muted">{e.source_key ? `${e.source_key}, ` : community(e) ? "Anonymous, unverified: " : "Upload, unverified origin: "}{safeUrl(e.url) ? <a className="underline hover:text-text" href={safeUrl(e.url)} target="_blank" rel="noopener noreferrer">{e.title}</a> : e.title}</div>
           </li>
         ))}
       </ul>
@@ -42,7 +44,7 @@ function Claim({ c }: { c: ReportClaim }) {
       <div className="mt-4 grid gap-5 md:grid-cols-2">
         <EvidenceList label="Supporting evidence" items={c.supporting} alone={alone} tone="text-support" />
         <EvidenceList label="Contradicting evidence" items={c.contradicting} alone={alone} tone="text-contra" />
-        <EvidenceList label="Uploaded context" items={c.context} alone={alone} tone="text-soft" />
+        <EvidenceList label="Context, not counted as proof" items={c.context} alone={alone} tone="text-soft" />
       </div>
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer text-signal">How this was rated</summary>
@@ -167,6 +169,9 @@ export function ReportBody({ id, r, markdown, inv, media }: { id: string; r: Rep
       {r.interpretations.length > 0 && <Section title="AI-generated interpretations"><p className="text-sm text-muted">Inferences, not findings.</p><Bullets items={r.interpretations} /></Section>}
       {r.unresolved_questions.length > 0 && <Section title="Open questions"><Bullets items={r.unresolved_questions} /></Section>}
       {r.next_steps.length > 0 && <Section title="Suggested next steps"><Bullets items={r.next_steps} /></Section>}
+      {!!r.community?.length && <Section title="Community reports"><p className="text-sm">Sent anonymously and accepted by the investigation&apos;s owner. Not verified, and not counted for or against any claim.</p>
+        <ul className="divide-y divide-line border-y border-line text-sm">{r.community.map((c) => <li key={c.number} className="py-3"><p className="font-medium text-text">Community report {c.number}</p><p>{c.summary}</p>
+          <p className="text-muted">{[c.basis === "witnessed" ? "Sender says they saw it" : "Passed on from someone else", c.place, c.observed && `${c.observed} local time as given`, c.photos > 0 && `${c.photos} ${c.photos === 1 ? "photo" : "photos"}`, c.videos > 0 && "1 video"].filter(Boolean).join(". ")}</p></li>)}</ul></Section>}
       {media.length > 0 && <Section title="Uploaded files"><div className="flex flex-wrap gap-6">{media.map((m) => <Upload key={m.id} id={id} m={m} />)}</div></Section>}
     </div>
     <nav aria-label="Claims" className="hidden self-start text-sm lg:sticky lg:top-6 lg:block">

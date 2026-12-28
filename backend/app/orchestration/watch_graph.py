@@ -43,6 +43,22 @@ class WatchState(InvestigationState, total=False):
     cursor: int
     narrative: dict[str, Any] | None
     outcome: dict[str, Any]
+    basis: str                      # fingerprint of that record, checked again before saving
+
+
+KEEP = ("user_id", "report", "claims", "questions", "sources", "evidence", "community", "geographic", "temporal", "verdicts", "challenges",
+        "alternatives", "review_summary", "iteration", "final_report")
+
+
+async def load_record(repo: WatchRepo, main_graph, inv: str) -> tuple[dict, str]:
+    """(everything the investigation knows, its fingerprint). The fingerprint is read first, so a change in between is noticed."""
+    basis = await repo.repo.basis(inv)
+    base = await repo.load_state(inv)
+    if not base:
+        base = dict((await main_graph.aget_state({"configurable": {"thread_id": inv}})).values)
+    if not base.get("final_report"):
+        raise RuntimeError("The original investigation's working record is missing, so there is nothing to compare with")
+    return {k: base[k] for k in KEEP if k in base} | {"degraded": []}, basis
 
 
 def searches_per_check(minutes: int, scope: list[str]) -> int:
@@ -68,16 +84,8 @@ class WatchNodes:
             await self.repo.count(state["execution_id"], ai_calls=ctx.usage.calls)
 
     async def load(self, state: WatchState) -> dict:
-        inv = state["investigation_id"]
-        base = await self.repo.load_state(inv)
-        if not base:
-            base = dict((await self.main_graph.aget_state({"configurable": {"thread_id": inv}})).values)
-        if not base.get("final_report"):
-            raise RuntimeError("The original investigation's working record is missing, so there is nothing to compare with")
-        keep = ("user_id", "report", "claims", "questions", "sources", "evidence", "geographic", "temporal", "verdicts", "challenges",
-                "alternatives", "review_summary", "iteration", "final_report")
-        base = {k: base[k] for k in keep if k in base} | {"degraded": []}
-        return {**base, "before": base, "found": [], "seen_now": [], "new_keys": [], "new_claims": [], "findings": [], "narrative": None}
+        base, basis = await load_record(self.repo, self.main_graph, state["investigation_id"])
+        return {**base, "before": base, "basis": basis, "found": [], "seen_now": [], "new_keys": [], "new_claims": [], "findings": [], "narrative": None}
 
     async def search(self, state: WatchState) -> dict:
         s = state["session"]
@@ -89,6 +97,7 @@ class WatchNodes:
         if not queries:
             planned = await self._agent(state, lambda ctx: watch_agent.plan(state, ctx))
             queries = [q for q in planned if q["kind"] in web or "web" in web]
+            queries += [q for q in await self.repo.community_queries(state["investigation_id"]) if "web" in web]
             await self.repo.set_queries(state["session_id"], queries)
             await self.repo.log(state, f"Planned {len(queries)} searches to rotate through")
         await self._check_search_allowance()
@@ -316,5 +325,6 @@ def result(state: dict) -> dict:
     return {"state": keep, "new_sources": [s for s in keep["sources"] if s["key"] in keys],
             "new_evidence": [e for e in keep["evidence"] if e["key"] not in known],
             "new_claims": state["new_claims"] if changed else [], "findings": state["findings"], "seen": state["seen_now"],
-            "report": report, "summary": summary, "cursor": state["cursor"]}
+            "report": report, "summary": summary, "cursor": state["cursor"],
+            "basis": state.get("basis")}
 

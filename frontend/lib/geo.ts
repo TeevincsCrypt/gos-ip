@@ -5,6 +5,7 @@ export const LAYERS = [
   ["incidents", "Incidents", "The best supported place of each investigation"],
   ["evidence", "Evidence locations", "Other places that sources give"],
   ["reports", "Report locations", "Places given in the submitted report"],
+  ["community", "Community reports", "Places given by anonymous senders, not verified"],
   ["conflicts", "Conflicting locations", "Places too far apart to be the same"],
   ["monitored", "Monitored incidents", "Followed by Watchtower"],
   ["earlier", "Earlier locations", "Replaced by a later version, kept for the record"],
@@ -49,6 +50,7 @@ export function applyFilters(data: MapData, f: Filters, now = Date.now()) {
 export interface Pin { location: MapLocation; incident: MapIncident; role: Layer }
 /** Which layers a place belongs to. One place can be in several; it is drawn once. */
 export function layersOf(l: MapLocation, i: MapIncident): Layer[] {
+  if (l.origin === "community") return ["community"];
   if (l.last_version !== null) return ["earlier"];
   const out: Layer[] = l.is_primary ? ["incidents"] : l.source_keys.length ? ["evidence"] : [];
   if (l.stated_by_report) out.push("reports");

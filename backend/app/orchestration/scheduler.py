@@ -5,7 +5,7 @@ import os
 from uuid import uuid4
 
 from ..config import Settings
-from ..database.watch_repo import LeaseLost, WatchRepo
+from ..database.watch_repo import LeaseLost, StaleRecord, WatchRepo
 from ..tools.search import SearchNotConfigured
 from .watch_graph import Deferred, result
 
@@ -14,7 +14,8 @@ NOTIFY_AFTER, PAUSE_AFTER = 3, 10
 
 
 class Scheduler:
-    def __init__(self, graph, repo: WatchRepo, settings: Settings):
+    def __init__(self, graph, repo: WatchRepo, settings: Settings, intake=None):
+        self.intake = intake  # accepted community reports, handled between checks
         self.graph, self.repo, self.settings = graph, repo, settings
         self.worker = f"{os.getpid()}-{uuid4().hex[:8]}"
         self.current: asyncio.Task | None = None  # one check at a time: they share a per-minute AI limit
@@ -30,6 +31,9 @@ class Scheduler:
     async def tick(self) -> None:
         await self.repo.beat(self.worker)
         if self.current and not self.current.done():
+            return
+        if self.intake and (c := await self.intake.repo.claim(self.worker, self.settings.watch_lease_s)):
+            self.current = asyncio.create_task(self.intake.run(c, self.worker))
             return
         await self.repo.expire()
         claimed = await self.repo.claim_due(self.worker, self.settings.watch_lease_s)
@@ -73,6 +77,9 @@ class Scheduler:
             raise
         except LeaseLost:
             log.warning("check %s was taken over by another worker", execution["id"])
+        except StaleRecord:
+            await self._close(session, execution, "deferred", "Community evidence was added during this check. It will be repeated at the next scheduled time.")
+            await self._forget(thread)
         except (Deferred, SearchNotConfigured) as e:
             await self._close(session, execution, "deferred", str(e))
             await self._forget(thread)

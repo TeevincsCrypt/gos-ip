@@ -38,7 +38,13 @@ def build(inv: dict, f: dict) -> dict:
         node(f"media-{m['id']}", "media", m["original_filename"], description=m["uploader_description"],
              content=m["extracted"].get("visual_description") or (m["extracted"].get("text") or "")[:400],
              provenance="Unverified upload", agent="Evidence Agent")
+    for c in f.get("contributions", []):
+        node(f"community-{c['id']}", "media", f"Community report {c['number']}", description=c["summary"],
+             provenance="Anonymous, unverified, never counted as proof", agent="Community Agent")
     for e in f["evidence"]:
+        if e.get("contribution_id"):
+            edge(claim_key[e["claim_id"]], f"community-{e['contribution_id']}", e["relationship"], e["quote"] or e["description"])
+            continue
         target = src[e["source_id"]]["source_key"] if e["source_id"] in src else f"media-{e['media_id']}"
         if e["media_id"] and e["media_id"] not in media:
             continue

@@ -157,11 +157,11 @@ class Repo:
         async with self.tx(conn) as c:
             for e in evidence:
                 await c.execute(
-                    "insert into evidence (id,investigation_id,claim_id,source_id,media_id,evidence_key,evidence_type,"
+                    "insert into evidence (id,investigation_id,claim_id,source_id,media_id,contribution_id,evidence_key,evidence_type,"
                     "relationship,description,quote,provenance,created_by_agent) "
-                    "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (id) do nothing",
+                    "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (id) do nothing",
                     (row_id(inv, e["key"]), inv, row_id(inv, e["claim_key"]),
-                     row_id(inv, e["source_key"]) if e.get("source_key") else None, e.get("media_id"), e["key"],
+                     row_id(inv, e["source_key"]) if e.get("source_key") else None, e.get("media_id"), e.get("contribution_id"), e["key"],
                      e["evidence_type"], e["relationship"], e["description"], e.get("quote"),
                      Jsonb(e["provenance"]), e["created_by"]))
 
@@ -277,6 +277,18 @@ class Repo:
                 await self.sync_geography(str(r["investigation_id"]), rep, 1, c)
         return len(rows)
 
+    async def basis(self, inv: str, conn=None) -> str:
+        """Fingerprint of the current record. A writer compares it before saving, so two updates never overwrite each other."""
+        async with self.tx(conn) as c:
+            r = await (await c.execute(
+                "select i.current_version v, w.updated_at t from investigations i left join langgraph.watch_state w on w.investigation_id=i.id "
+                "where i.id=%s" + (" for update of i" if conn else ""), (inv,))).fetchone()
+        return f"{r['v']}:{r['t'].isoformat() if r['t'] else ''}"
+
+    async def save_state(self, inv: str, state: dict, version: int, conn) -> None:
+        await conn.execute("insert into langgraph.watch_state (investigation_id,version,state) values (%s,%s,%s) on conflict (investigation_id) "
+                           "do update set version=excluded.version, state=excluded.state, updated_at=clock_timestamp()", (inv, version, Jsonb(state)))
+
     async def versions(self, inv: str) -> list[dict]:
         return await self._all("select version,reason,changes,overall_confidence,execution_id,review_decision,review_notes,"
                                "reviewed_at,created_at from investigation_versions where investigation_id=%s "
@@ -324,4 +336,6 @@ class Repo:
                 "sources": await t("sources", "length(source_key),source_key"),
                 "evidence": await t("evidence", "length(evidence_key),evidence_key"),
                 "challenges": await t("adversarial_reviews", "iteration,created_at"),
-                "media": await self.list_media(inv), "report": rep, "versions": await self.versions(inv)}
+                "media": await self.list_media(inv),
+                "contributions": await self._all("select id,number,basis,analysis->>'summary' summary,place_text from contributions "
+                                                 "where investigation_id=%s and status='added' order by number", (inv,)), "report": rep, "versions": await self.versions(inv)}

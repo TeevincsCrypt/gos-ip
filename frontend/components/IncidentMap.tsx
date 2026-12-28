@@ -10,7 +10,7 @@ import type { MapIncident, MapLocation } from "@/lib/types";
 import { addAreas, areas, baseStyle } from "./MapView";
 
 export const CATEGORY_ICON: Record<string, LucideIcon> = { explosion: Zap, fire: Flame, flood: Waves, civil_unrest: Users, transport: Bus, infrastructure: Construction, health: Biohazard, crime: Siren };
-export const pinTone = (l: MapLocation, i: MapIncident): Tone => (l.last_version !== null ? "neutral" : l.conflicts ? "contra" : i.status === "completed" && !i.update_pending ? "support" : "doubt");
+export const pinTone = (l: MapLocation, i: MapIncident): Tone => (l.last_version !== null ? "neutral" : l.conflicts ? "contra" : l.origin === "community" ? "doubt" : i.status === "completed" && !i.update_pending ? "support" : "doubt");
 
 interface Drawn { el: HTMLElement; pins: Pin[]; key: string }
 

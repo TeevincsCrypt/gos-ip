@@ -93,7 +93,7 @@ function Workspace({ data, reload }: { data: MapData; reload: () => void }) {
                 </div>
               </fieldset>
               <section><h2 className="font-medium">Reading the map</h2>
-                <p className="mt-1 text-soft">Solid pins are exact places. A dashed circle covers a street, area or city, when that is all that is known. Green is approved by a person, amber is not. Red means that sources disagree about the place. A blue ring means Watchtower is following it.</p></section>
+                <p className="mt-1 text-soft">Solid pins are exact places. A dashed circle covers a street, area or city, when that is all that is known. Green is approved by a person, amber is not approved or comes from an anonymous community report. Red means that sources disagree about the place. A blue ring means Watchtower is following it.</p></section>
               <section><h2 className="font-medium">Patterns</h2>
                 {linkError && <p role="alert" className="mt-1 text-contra">{linkError}</p>}
                 {found.length ? <ul className="mt-2 divide-y divide-line border-y border-line">{found.map((p) => (

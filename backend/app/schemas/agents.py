@@ -153,6 +153,22 @@ class WatchOutput(Strict):
     items: list[WatchItem]
 
 
+# --- Community Agent
+class CommunityLink(Strict):
+    claim_key: str
+    stance: Literal["agrees", "disagrees", "related"]
+    quote: str
+    explanation: str
+
+
+class CommunityOutput(Strict):
+    summary: str
+    about_incident: Literal["yes", "uncertain", "no"]
+    links: list[CommunityLink]
+    geocoding_query: str | None
+    search_queries: list[str]
+
+
 def strict_schema(model: type[BaseModel]) -> dict:
     """Pydantic JSON schema reduced to what Groq strict mode accepts."""
     def walk(node):

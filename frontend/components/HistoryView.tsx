@@ -17,7 +17,7 @@ export function HistoryView({ id }: { id: string }) {
   const sources = new Map(data.report?.report_json.sources.map((s) => [s.key, s]));
   return (
     <div className="max-w-3xl">
-      <p className="text-sm text-soft">Every version is kept exactly as it was written. Watchtower adds a new version only when something important changes.</p>
+      <p className="text-sm text-soft">Every version is kept exactly as it was written. Watchtower adds a new version only when something important changes. A community report that you accept also makes a new version.</p>
       <ol className="mt-5 divide-y divide-line border-y border-line">{(data.versions ?? []).map((v, i) => (
         <li key={v.version} className="py-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-medium">Version {v.version}{i === 0 && " (current)"}</h2><span className="text-sm text-muted">{when(v.created_at)}</span></div>

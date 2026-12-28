@@ -5,7 +5,7 @@ import { ago, safeUrl, when, words } from "@/lib/labels";
 import type { IncidentLink, MapData, MapIncident, MapLocation } from "@/lib/types";
 import { ConfidenceMeter, RunBadge } from "./ui";
 
-const STATED: Record<MapLocation["verification"], string> = { stated_by_several: "Stated by independent sources", stated_by_one: "Stated by one source", report_only: "Only in the submitted report" };
+const STATED: Record<MapLocation["verification"], string> = { stated_by_several: "Stated by independent sources", stated_by_one: "Stated by one source", report_only: "Only in the submitted report", community: "Given by an anonymous sender, not verified" };
 
 export function LinkButtons({ onDecide }: { onDecide: (s: "confirmed" | "dismissed") => void }) {
   return <div className="mt-2 flex gap-4"><button className="text-signal underline" onClick={() => onDecide("confirmed")}>Confirm connection</button><button className="text-signal underline" onClick={() => onDecide("dismissed")}>Dismiss</button></div>;
@@ -29,7 +29,8 @@ export function IncidentPanel({ incident: i, data, onClose, onSelect, onDecide, 
   incident: MapIncident; data: MapData; onClose: () => void; onSelect: (id: string) => void; onDecide: (id: string, s: "confirmed" | "dismissed") => void; error: string | null;
 }) {
   const all = data.locations.filter((l) => l.investigation_id === i.id);
-  const now = all.filter((l) => l.last_version === null).sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
+  const community = all.filter((l) => l.origin === "community");
+  const now = all.filter((l) => l.last_version === null && l.origin !== "community").sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
   const earlier = all.filter((l) => l.last_version !== null && !now.some((n) => km(n, l) < 0.05));
   const best = now.find((l) => l.is_primary);
   const other = (l: IncidentLink) => data.incidents.find((x) => x.id === (l.investigation_a === i.id ? l.investigation_b : l.investigation_a));
@@ -40,7 +41,7 @@ export function IncidentPanel({ incident: i, data, onClose, onSelect, onDecide, 
     ["Coordinates", best ? `${best.latitude.toFixed(5)}, ${best.longitude.toFixed(5)}` : "None"],
     ["Happened", i.event_at_local ? `${i.event_at_local.slice(0, 10)}${i.event_has_hour ? ` ${i.event_at_local.slice(11, 16)}` : ""}, local time per ${i.event_basis === "sources" ? "sources" : "the report"}` : "Unknown"],
     ["Submitted", when(i.created_at)],
-    ["Reports", `${1 + links.filter((l) => l.status === "confirmed").length}${i.uploads ? `, with ${i.uploads} uploaded ${i.uploads === 1 ? "file" : "files"}` : ""}`],
+    ["Reports", `${1 + links.filter((l) => l.status === "confirmed").length}${i.uploads ? `, with ${i.uploads} uploaded ${i.uploads === 1 ? "file" : "files"}` : ""}${i.community_reports ? `, and ${i.community_reports} from the community, unverified` : ""}`],
     ["Supporting", `${i.supporting_sources} independent ${i.supporting_sources === 1 ? "source" : "sources"}`],
     ["Contradicting", `${i.contradicting_sources} independent ${i.contradicting_sources === 1 ? "source" : "sources"}`],
     ["Watchtower", i.last_check ? `${ago(i.last_check.at)}: ${i.last_check.summary}` : i.monitoring ? "Activated, no completed check yet" : "Not monitored"],
@@ -57,6 +58,8 @@ export function IncidentPanel({ incident: i, data, onClose, onSelect, onDecide, 
       {now.length > 0 && <section className="mt-5"><h3 className="font-medium">{conflict ? "Sources disagree about the place" : "Stated places"}</h3>
         {conflict && <p className="mt-1 text-muted">All of them are shown. GOS-IP does not decide which is right.</p>}
         <ul className="mt-1 divide-y divide-line border-y border-line">{now.map((l) => <PlaceItem key={l.id} l={l} data={data} />)}</ul></section>}
+      {community.length > 0 && <section className="mt-5"><h3 className="font-medium">Community reports</h3><p className="mt-1 text-muted">Shown apart from the places that sources state.</p>
+        <ul className="mt-1 divide-y divide-line border-y border-line">{community.map((l) => <PlaceItem key={l.id} l={l} data={data} />)}</ul></section>}
       {earlier.length > 0 && <section className="mt-5"><h3 className="font-medium">Earlier locations</h3><ul className="mt-1 divide-y divide-line border-y border-line">{earlier.map((l) => <PlaceItem key={l.id} l={l} data={data} />)}</ul></section>}
       {links.length > 0 && <section className="mt-5"><h3 className="font-medium">Nearby reports</h3>{error && <p role="alert" className="text-contra">{error}</p>}
         <ul className="mt-1 divide-y divide-line border-y border-line">{links.map((l) => <li key={l.id} className="py-3"><p className="nav text-signal">{l.status === "confirmed" ? "Confirmed by you" : "Potential relationship"}</p>

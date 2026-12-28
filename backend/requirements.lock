@@ -19,6 +19,7 @@ httptools==0.9.0
 httpx==0.29.0
 httpx2==2.18.2
 idna==3.22
+imageio-ffmpeg==0.8.2
 jsonpatch==1.49
 jsonpointer==3.13
 langchain-core==1.9.7

@@ -30,5 +30,5 @@ export const ago = (iso: string, now = Date.now()) => {
   const [n, u] = a < 60 ? [0, ""] : a < 3600 ? [Math.round(a / 60), "min"] : a < 172800 ? [Math.round(a / 3600), "h"] : [Math.round(a / 86400), "days"];
   return !u ? (s < 0 ? "now" : "just now") : s < 0 ? `in ${n} ${u}` : `${n} ${u} ago`;
 };
-export const changeTone: Record<string, Tone> = { CONTRADICTION: "contra", CORRECTION: "doubt", LOCATION_UPDATE: "doubt", TIMELINE_UPDATE: "doubt", CORROBORATION: "support" };
+export const changeTone: Record<string, Tone> = { COMMUNITY_REPORT: "doubt", CONTRADICTION: "contra", CORRECTION: "doubt", LOCATION_UPDATE: "doubt", TIMELINE_UPDATE: "doubt", CORROBORATION: "support" };
 export const due = (iso: string) => (Date.parse(iso) <= Date.now() ? "Due now" : ago(iso));

@@ -50,6 +50,7 @@ def evidence_block(state: dict, limit: int = 60) -> str:
         s = src.get(e.get("source_key") or "")
         origin = (f"{s['key']} {s['publisher'] or s['domain']} type={s['source_type']} "
                   f"group={s['independence_group']} same_incident={s['same_incident']}" if s
+                  else f"{e['provenance']['filename']}, anonymous and unverified, cannot corroborate" if e["provenance"].get("origin") == "community"
                   else f"uploaded media {e['provenance'].get('filename')} (provenance unverified)")
         lines.append(f"{e['key']} {e['relationship'].upper()} {e['claim_key']} | {origin} | "
                      f"\"{(e.get('quote') or e['description'])[:180]}\"")

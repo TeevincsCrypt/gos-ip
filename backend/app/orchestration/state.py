@@ -15,6 +15,7 @@ class InvestigationState(TypedDict, total=False):
     searched_queries: list[str]
     sources: list[dict]
     evidence: list[dict]
+    community: list[dict]           # accepted community reports, never counted as proof
     geographic: dict[str, Any]
     temporal: dict[str, Any]
     verdicts: dict[str, dict]

@@ -60,6 +60,23 @@ flowchart LR
 
 **Versions.** `investigation_versions` holds every report. A trigger blocks edits to everything except the review.
 
+## Community evidence
+
+```mermaid
+flowchart LR
+  P[Anyone with the link] --> C[Check and clean files] --> W[(Waiting)]
+  W -- owner declines --> D[Files deleted]
+  W -- owner accepts --> R[Describe pictures, transcribe speech] --> A[Community Agent] --> V[New version, map place]
+  A -. searches to run .-> T[Watchtower]
+```
+
+- **The public form** is behind a 256-bit random link that the owner can close or replace. It is the only part of the API that works without signing in, and it returns only the title and note.
+- **Files** are recognised by content, not by name. Photos are redrawn from their pixels. Videos are copied without metadata or extra tracks by `ffmpeg`, in a separate process with a time limit and a forced input format, so a playlist disguised as a video cannot make it open other files. Only the cleaned copy is stored.
+- **Accepted reports** are read by the scheduler's worker, one at a time, under a lease. Each AI result is saved when it arrives, so a restart does not repeat it.
+- **The new version** differs from the last only by the added report. Ratings, places and times stay as reviewed, so the earlier review carries over, and the history says so. An unreviewed Watchtower update must be reviewed first.
+- **Two writers** cannot overwrite each other. Both compare a fingerprint of the record before saving. A community report is then added to the newer record, and a monitoring check is postponed and repeated.
+- **On the map**, community places are a separate layer. They cannot become an investigation's main place or put it in conflict.
+
 ## Geography
 
 Coordinates come only from the person reporting or from Nominatim, never from a model. Each place stores its wording, normalized name, precision, radius, geocoder, time, sources and the versions in which it was current. Two places conflict when the gap between their areas is over 1.5 km, so a bridge does not conflict with its own city. The best supported place is marked, and the others stay visible.
@@ -88,5 +105,6 @@ Each independent group of sources counts once, at its strongest weight: official
 - Checkpoints live in a separate `langgraph` schema that Supabase's API does not expose.
 - Retrieved text and reports are marked as untrusted in prompts. Agents have no tools that write outside the investigation.
 - The page fetcher refuses private and internal addresses, including after redirects. It checks the address before connecting, so a hostile DNS server that changes its answer in between remains a residual risk.
+- Community submissions are limited to 40 MB, 10 a day per sender and 50 waiting per link. The text is treated as untrusted in prompts, like web pages.
 - Upload types are detected from content. Files are private.
 - `AUTH_MODE=dev` trusts a request header. Never deploy it.

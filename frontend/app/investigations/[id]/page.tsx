@@ -2,6 +2,7 @@
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
+import { CommunityView } from "@/components/CommunityView";
 import { HistoryView } from "@/components/HistoryView";
 import { LiveView } from "@/components/LiveView";
 import { ReportView } from "@/components/ReportView";
@@ -12,7 +13,7 @@ import type { Live } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
 const GraphView = dynamic(() => import("@/components/GraphView"), { ssr: false, loading: () => <Loading what="the evidence graph" /> });
-const TABS = [["activity", "Activity"], ["report", "Report"], ["graph", "Evidence graph"], ["watch", "Watchtower"], ["history", "History"]] as const;
+const TABS = [["activity", "Activity"], ["report", "Report"], ["graph", "Evidence graph"], ["watch", "Watchtower"], ["community", "Community"], ["history", "History"]] as const;
 
 function Investigation() {
   const { id } = useParams<{ id: string }>();
@@ -44,6 +45,7 @@ function Investigation() {
         {view === "activity" ? <LiveView live={live.data!} reload={live.reload} />
           : view === "graph" ? <GraphView id={id} refreshKey={`${inv.status}-${inv.current_stage}-${inv.current_version}`} />
           : view === "watch" ? <WatchView id={id} onChange={live.reload} />
+          : view === "community" ? <CommunityView id={id} title={inv.title} onChange={live.reload} />
           : view === "history" ? (hasReport ? <HistoryView id={id} key={inv.current_version} /> : <Notice>Versions are listed here once the first report is ready.</Notice>)
           : hasReport ? <ReportView id={id} key={inv.status} onReviewed={live.reload} />
           : <Notice>The report appears here when the agents finish. The Activity tab shows progress.</Notice>}

@@ -31,6 +31,8 @@ A person then approves or rejects the report. An evidence graph links every clai
 
 After approval, **Watchtower** can keep following the incident. The server searches on a schedule, ignores copies and pages it already knows, and creates a new version only when something important changes. Old versions cannot be edited. The **geospatial intelligence** map shows where sources place each incident, how precise that is, and where they disagree. A new place found by Watchtower appears on the map, and the old one stays in the history.
 
+**Community evidence** opens an investigation to witnesses. The owner shares a link, and anyone can send an account, photos or a video of up to a minute without an account. The owner reads each submission first. Once accepted, the agents describe the pictures, transcribe the speech and say which claims it speaks to. It is always shown as unverified and can never make a claim corroborated, but Watchtower can search independent sources for what it says.
+
 In one live run, I submitted a report on the 2025 Lisbon funicular crash that wrongly said more than thirty people died. GOS-IP corroborated the crash and contradicted the death toll, citing coverage that reported 15 or 16 deaths.
 
 ## How I built it

@@ -12,13 +12,13 @@ export default function NotificationsPage() {
   const { data, error, reload } = useLoad<{ items: Notification[]; unread: number }>("/notifications", () => 30_000);
   const [failed, setFailed] = useState<string | null>(null);
   async function read(ids?: string[]) { setFailed(null); try { await post("/notifications/read", { ids: ids ?? null }); reload(); } catch (e) { setFailed(message(e)); } }
-  const target = (n: Notification) => n.kind === "nearby_report" ? "/map" : `/investigations/${n.investigation_id}?view=${n.version ? "history" : "watch"}`;
+  const target = (n: Notification) => n.kind === "nearby_report" ? "/map" : n.kind === "community_report" ? `/investigations/${n.investigation_id}?view=community` : `/investigations/${n.investigation_id}?view=${n.version ? "history" : "watch"}`;
   return (
     <Shell>
       <div className="flex flex-wrap items-end justify-between gap-4"><h1 className="text-3xl font-medium sm:text-4xl">Notifications</h1>{data && data.unread > 0 && <button className="btn-quiet" onClick={() => read()}>Mark all as read</button>}</div>
       <div className="mt-6 space-y-3">
         {(error ?? failed) && <Notice tone="contra">{error ?? failed}</Notice>}
-        {!data ? !error && <Loading what="notifications" /> : !data.items.length ? <Notice>No notifications yet. Watchtower writes here when something important changes, or when its checks keep failing. Notifications are shown only in GOS-IP, not by email.</Notice> : (
+        {!data ? !error && <Loading what="notifications" /> : !data.items.length ? <Notice>No notifications yet. Watchtower writes here when something important changes, or when its checks keep failing. Community evidence is announced here too. Notifications are shown only in GOS-IP, not by email.</Notice> : (
           <ul className="divide-y divide-line border-y border-line">{data.items.map((n) => (
             <li key={n.id} className="flex gap-3 py-4 [overflow-wrap:anywhere]">
               <span className={`mt-2 size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-contra"}`}>{!n.read_at && <span className="sr-only">Unread</span>}</span>

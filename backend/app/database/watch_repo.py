@@ -14,6 +14,10 @@ class LeaseLost(Exception):
     """Another worker took this session over. Nothing may be written."""
 
 
+class StaleRecord(Exception):
+    """The investigation changed while this work was under way."""
+
+
 class WatchRepo:
     def __init__(self, repo: Repo):
         self.repo = repo
@@ -172,6 +176,11 @@ class WatchRepo:
     async def set_queries(self, session_id: str, queries: list[dict]) -> None:
         await self._exec("update monitoring_sessions set queries=%s where id=%s", (Jsonb(queries), session_id))
 
+    async def community_queries(self, inv: str) -> list[dict]:
+        """Searches suggested by accepted community reports, so that independent sources can confirm or refute them."""
+        rows = await self._all("select analysis->'search_queries' q from contributions where investigation_id=%s and status='added' order by number", (inv,))
+        return [{"query": q, "kind": "web"} for r in rows for q in r["q"] or []][-4:]
+
     async def seen_urls(self, inv: str) -> set[str]:
         return {r["url_key"] for r in await self._all("select url_key from monitoring_seen where investigation_id=%s", (inv,))}
 
@@ -186,7 +195,7 @@ class WatchRepo:
     # --- the commit
     async def commit(self, session: dict, execution: dict, worker: str, *, state: dict, new_sources: list[dict], new_evidence: list[dict],
                      new_claims: list[dict], findings: list[dict], seen: list[dict], report: tuple[dict, str] | None, summary: str,
-                     cursor: int) -> int | None:
+                     cursor: int, basis: str | None = None) -> int | None:
         """Everything one check learned, in a single transaction: all of it is saved, or none of it.
 
         Returns the new version number when the conclusions changed.
@@ -194,6 +203,8 @@ class WatchRepo:
         inv = str(session["investigation_id"])
         async with self.tx() as c:
             await self._fence(c, session["id"], worker)
+            if basis and basis != await self.repo.basis(inv, c):
+                raise StaleRecord
             row = await (await c.execute("select current_version, title from investigations where id=%s for update", (inv,))).fetchone()
             version = row["current_version"] + 1 if report else None
             await self.repo.save_sources(inv, state["sources"] if new_sources else [], c)
@@ -240,9 +251,7 @@ class WatchRepo:
                 text = f"\"{x['title']}\" is close in place and time ({', '.join(x['factors'])}). This does not show that they are connected."
                 if "reports" in session["scope"] and await self.notify(c, session, "nearby_report", f"Nearby report: {row['title']}", text, f"link:{x['id']}"):
                     await self._log(c, session["id"], inv, execution["id"], "change", f"Nearby report flagged for your review: {text}")
-            await c.execute("insert into langgraph.watch_state (investigation_id,version,state) values (%s,%s,%s) on conflict (investigation_id) "
-                            "do update set version=excluded.version, state=excluded.state, updated_at=now()",
-                            (inv, version or row["current_version"], Jsonb(state)))
+            await self.repo.save_state(inv, state, version or row["current_version"], c)
             await c.execute("update monitoring_sessions set query_cursor=%s where id=%s", (cursor, session["id"]))
             await c.execute("update monitoring_executions set new_sources=%s, findings=%s where id=%s", (len(new_sources), len(findings), execution["id"]))
             await self.finish(session, execution, worker, "updated" if version else "no_change", summary=summary, conn=c)
@@ -307,6 +316,7 @@ class WatchRepo:
             "select i.id,i.title,i.category,i.status,i.overall_confidence,i.reported_location,i.event_at_local,i.event_basis,i.event_has_hour,"
             "i.created_at,i.updated_at,i.current_version,r.report_json->>'overview' summary,"
             "(select count(*) from investigation_media m where m.investigation_id=i.id)::int uploads,"
+            "(select count(*) from contributions m where m.investigation_id=i.id and m.status='added')::int community_reports,"
             "(select count(distinct s.independence_group) from evidence e join sources s on s.id=e.source_id where e.investigation_id=i.id and e.accepted and e.relationship='supports')::int supporting_sources,"
             "(select count(distinct s.independence_group) from evidence e join sources s on s.id=e.source_id where e.investigation_id=i.id and e.accepted and e.relationship='contradicts')::int contradicting_sources,"
             "(select v.review_decision is null and v.version > 1 from investigation_versions v where v.investigation_id=i.id and v.version=i.current_version) update_pending,"
@@ -318,6 +328,13 @@ class WatchRepo:
         locations = await self._all(
             "select l.* from investigation_locations l join investigations i on i.id=l.investigation_id "
             "where i.user_id=%s and i.data_mode='live' order by l.first_version, l.created_at", (user,))
+        # Community places are a layer of their own: they never compete with, or conflict with, places that sources state.
+        locations += await self._all(
+            "select c.id,c.investigation_id,'Community report '||c.number||': '||c.place_text original_text,c.place_name normalized_name,c.latitude,c.longitude,"
+            "c.precision_level,c.radius_km,null place_type,'community' origin,false stated_by_report,'{}'::text[] source_keys,0 independent_groups,"
+            "'community' verification,false conflicts,false is_primary,c.geocoder,c.geocoded_at,c.version first_version,null::int last_version "
+            "from contributions c join investigations i on i.id=c.investigation_id "
+            "where i.user_id=%s and i.data_mode='live' and c.status='added' and c.latitude is not null order by c.number", (user,))
         return {"incidents": incidents, "locations": locations,
                 "sources": await self._all(
                     "select s.investigation_id,s.source_key,s.title,s.url,s.publisher,s.domain,s.published_at from sources s "

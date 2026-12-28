@@ -12,6 +12,7 @@ assessment in a plain, neutral, professional register, for a reader who has not 
   and credit a source only with what its own quoted evidence says.
 - Give times as the sources state them. Do not add a time zone.
 - overview: at most 110 words. Other assessments: at most 80 words each.
+- Community reports are anonymous and unverified. If one matters, call it that; never use it to settle a claim.
 - interpretations: at most 3 inferences, each worded as an inference. unresolved_questions and next_steps: at most 5 each.
 - next_steps are actions for a human analyst. Never claim that anyone was notified or dispatched."""
 
@@ -48,6 +49,7 @@ def assemble(state: dict, narrative: dict) -> dict:
                                            "dependency_reason", "synthetic")} for s in src.values()],
         "adversarial": {"summary": state.get("review_summary", ""), "challenges": state.get("challenges", []),
                         "alternatives": state.get("alternatives", []), "additional_rounds": state.get("iteration", 0)},
+        "community": state.get("community", []),
         "limitations": state.get("degraded", []), **narrative}
 
 
@@ -69,6 +71,9 @@ def to_markdown(rep: dict) -> str:
           "", "## Source reliability", rep["source_reliability_assessment"], ""]
     o += [f"- {s['key']} [{s['title']}]({s['url']}), {s['source_type']}, retrieved {s['retrieved_at']}"
           + (f". {s['dependency_reason']}" if s["dependency_reason"] else "") for s in rep["sources"]]
+    if rep.get("community"):
+        o += ["", "## Community reports (anonymous, unverified, not counted as proof)"]
+        o += [f"- Community report {c['number']}: {c['summary']}" for c in rep["community"]]
     o += ["", "## Adversarial review", rep["adversarial"]["summary"]]
     o += [f"- {c['claim_key']}: {c['challenge']}" for c in rep["adversarial"]["challenges"]]
     for title, key in (("AI-generated interpretations", "interpretations"), ("Unresolved questions", "unresolved_questions"),

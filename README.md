@@ -4,7 +4,7 @@
 
 GOS-IP takes a public incident report and investigates it. Six AI agents split it into claims, search for independent sources, compare places and times, weigh the evidence, attack their own conclusions, and write an assessment. Every claim keeps its evidence trail, and a person approves or rejects the result.
 
-Two capabilities build on the approved report. **Watchtower** keeps following the incident from the server and reports what changes. **Geospatial intelligence** maps where sources say it happened, how precisely, and where they disagree. When Watchtower finds a new place, the map shows it and the earlier one stays in the history.
+Three capabilities build on the approved report. **Watchtower** keeps following the incident from the server and reports what changes. **Geospatial intelligence** maps where sources say it happened, how precisely, and where they disagree. When Watchtower finds a new place, the map shows it and the earlier one stays in the history. **Community evidence** lets anyone with a link send an account, photos or a short video, which its owner accepts or declines.
 
 Built for the Zyrelyx Global AI Hackathon 2026.
 
@@ -39,6 +39,14 @@ The report, activity and graph screenshots show a real investigation on the live
 - **Accusations are left out.** A new statement about who is suspected or prosecuted is not added. The activity log points to the source, for a person to read.
 - **Closeness is not a connection.** Nearby incidents are flagged with the reason. Only you can confirm that they are related.
 
+## Community evidence
+
+- **A link, no account.** The owner of an approved investigation shares a link. The form shows only the title and note the owner wrote, never the report.
+- **Nothing happens without the owner.** A submission waits in a list, uses no AI and changes nothing. Declining deletes its files.
+- **Video is read too.** Three still frames are described, and the speech is transcribed with Whisper on Groq. The Community Agent then says which claims the material speaks to, with quotes checked against it.
+- **It never counts as proof.** Community evidence is stored as context, and a database constraint refuses anything else. Any number of identical reports leaves every rating where it was. What it can do is give Watchtower something to search for in independent sources.
+- **Senders are protected.** Files are re-encoded or rewritten without their hidden place, time and device details before they are stored. No address is stored, only a keyed hash that limits how much one sender can send in a day.
+
 ## How it works
 
 ```mermaid
@@ -54,7 +62,7 @@ More detail: [architecture](docs/architecture.md), [agents](docs/agent-workflows
 |---|---|
 | Frontend | Next.js, TypeScript, Tailwind CSS, React Flow, MapLibre |
 | Backend | FastAPI, LangGraph, Pydantic |
-| Models | Groq: `openai/gpt-oss-120b` (source mapping, verification, review, synthesis), `openai/gpt-oss-20b` (claims, search planning, places and times), `qwen/qwen3.8-27b` (image description) |
+| Models | Groq: `openai/gpt-oss-120b` (source mapping, verification, review, synthesis), `openai/gpt-oss-20b` (claims, search planning, places and times), `qwen/qwen3.8-27b` (image and video still description), `whisper-large-v3-turbo` (speech in videos) |
 | Data | Supabase Postgres, Auth and Storage |
 | Search and geocoding | Tavily or Brave; OpenStreetMap Nominatim |
 
@@ -64,7 +72,7 @@ Needs Python 3.13, Node 22, Postgres 16 and a Groq API key.
 
 ```bash
 createdb gosip
-psql gosip -f backend/scripts/local_auth_shim.sql -f supabase/migrations/20261227000001_init.sql -f supabase/migrations/20261227000002_watchtower_geospatial.sql
+psql gosip -f backend/scripts/local_auth_shim.sql -f supabase/migrations/20261227000001_init.sql -f supabase/migrations/20261227000002_watchtower_geospatial.sql -f supabase/migrations/20261228000001_community_evidence.sql
 cp .env.example .env
 ```
 
@@ -96,7 +104,9 @@ The backend tests use a real Postgres database, prepared like the one above. The
 
 - Confidence is an internal rating with a published formula. It is not a probability.
 - Copy detection compares text, publishers, credited origins and links. A rewritten story that credits nobody can still look independent.
-- Uploads are described, never authenticated, and never count as corroboration. Video is not supported.
+- Uploads are described, never authenticated, and never count as corroboration. The report form takes no video; the community form takes one of up to 60 seconds, of which three frames and the speech are read.
+- Nobody can tell from a submission whether a photo, video or account is genuine, and GOS-IP does not try. It does not detect AI-generated media, and it does not blur faces.
+- One sender on several networks can get around the daily limit. That wastes the owner's time, but cannot move a rating.
 - Paywalled pages and pages built with JavaScript may yield only a search excerpt, which counts for half.
 - Watchtower follows real investigations that were approved, not the demo. It shares a daily allowance of 120 searches and 60 AI calls, and postpones checks when it is used up. Notifications appear only in the app.
 - Watchtower finds what the search provider has indexed. A 15-minute interval is how often it looks, not how fast news appears.
