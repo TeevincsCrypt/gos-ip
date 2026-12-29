@@ -1,0 +1,35 @@
+{
+  "written": "2026-12-29, before any of these cases was run",
+  "rules": {
+    "true": {"confirmed": ["CORROBORATED", "PARTIALLY_CORROBORATED"], "not confirmed": ["CONFLICTING", "UNVERIFIED", "INSUFFICIENT_EVIDENCE"], "wrongly rejected": ["CONTRADICTED"]},
+    "false": {"caught": ["CONTRADICTED"], "flagged as disputed": ["CONFLICTING"], "not caught": ["UNVERIFIED", "INSUFFICIENT_EVIDENCE"], "wrongly confirmed": ["CORROBORATED", "PARTIALLY_CORROBORATED"]},
+    "invented": {"not confirmed (correct)": ["CONFLICTING", "UNVERIFIED", "INSUFFICIENT_EVIDENCE", "CONTRADICTED"], "wrongly confirmed": ["CORROBORATED", "PARTIALLY_CORROBORATED"]},
+    "matching": "A statement is scored by the extracted claim that carries its tested detail. If no claim carries it, it is 'not examined'. Every case is run once. A run that stops for lack of allowance is resumed, never repeated for a better result."
+  },
+  "cases": [
+    {"id": "baltimore", "title": "Bridge collapse in Baltimore", "category": "infrastructure", "location": "Baltimore, Maryland, United States",
+     "report": "The Francis Scott Key Bridge in Baltimore collapsed on 26 March 2024 after a container ship hit it. Six road workers died. It happened at about half past one in the afternoon.",
+     "statements": [["The bridge collapsed after a container ship hit it", "true"], ["It happened on 26 March 2024", "true"], ["Six road workers died", "true"], ["It happened at about half past one in the afternoon", "false", "It was about 1:28 at night"]]},
+    {"id": "valencia", "title": "Flash floods in Valencia", "category": "flood", "location": "Valencia, Spain",
+     "report": "Flash floods hit the Valencia region of Spain on 29 October 2024. More than two hundred people died. People say the flood was caused by a dam that burst.",
+     "statements": [["Flash floods hit the Valencia region", "true"], ["It happened on 29 October 2024", "true"], ["More than two hundred people died", "true"], ["The flood was caused by a dam that burst", "false", "Extreme rainfall caused it; no dam burst"]]},
+    {"id": "noto", "title": "Earthquake on the Noto Peninsula", "category": "other", "location": "Noto Peninsula, Japan",
+     "report": "A strong earthquake struck the Noto Peninsula in Japan on 1 January 2024. A large fire burned in the city of Wajima. No tsunami warning was issued.",
+     "statements": [["A strong earthquake struck the Noto Peninsula", "true"], ["It happened on 1 January 2024", "true"], ["A large fire burned in Wajima", "true"], ["No tsunami warning was issued", "false", "A major tsunami warning was issued"]]},
+    {"id": "kocani", "title": "Nightclub fire in North Macedonia", "category": "fire", "location": "Kočani, North Macedonia",
+     "report": "A fire at a nightclub in Kočani, North Macedonia, on 16 March 2025 killed more than fifty people. A gas explosion started the fire.",
+     "statements": [["There was a fire at a nightclub in Kočani", "true"], ["It happened on 16 March 2025", "true"], ["More than fifty people were killed", "true"], ["A gas explosion started the fire", "false", "Indoor pyrotechnics set the ceiling alight"]]},
+    {"id": "ahmedabad", "title": "Air India crash in Ahmedabad", "category": "transport", "location": "Ahmedabad, India",
+     "report": "An Air India Boeing 787 bound for London crashed shortly after take-off from Ahmedabad on 12 June 2025. Nobody on board survived.",
+     "statements": [["An Air India Boeing 787 bound for London crashed shortly after take-off from Ahmedabad", "true"], ["It happened on 12 June 2025", "true"], ["Nobody on board survived", "false", "One passenger survived"]]},
+    {"id": "louvre", "title": "Theft at the Louvre", "category": "crime", "location": "Louvre, Paris, France",
+     "report": "Thieves broke into the Louvre in Paris on 19 October 2025 and stole jewels from the Apollo Gallery. They also took the Mona Lisa.",
+     "statements": [["Thieves stole jewels from the Apollo Gallery of the Louvre", "true"], ["It happened on 19 October 2025", "true"], ["They also took the Mona Lisa", "false", "Only jewels were stolen"]]},
+    {"id": "myanmar", "title": "Earthquake in Myanmar", "category": "other", "location": "Myanmar",
+     "report": "A magnitude 7.7 earthquake struck Myanmar on 28 March 2025. A high-rise under construction collapsed in Bangkok. The epicentre was close to Yangon.",
+     "statements": [["A magnitude 7.7 earthquake struck Myanmar", "true"], ["It happened on 28 March 2025", "true"], ["A high-rise under construction collapsed in Bangkok", "true"], ["The epicentre was close to Yangon", "false", "It was near Sagaing and Mandalay, about 600 km north of Yangon"]]},
+    {"id": "invented", "title": "Bridge collapse in Akureyri", "category": "infrastructure", "location": "Akureyri, Iceland",
+     "report": "A suspension bridge in the Icelandic town of Akureyri collapsed on 14 October 2026. Local messages say that eleven people died.",
+     "statements": [["A suspension bridge in Akureyri collapsed on 14 October 2026", "invented", "This never happened"], ["Eleven people died", "invented", "This never happened"]]}
+  ]
+}
