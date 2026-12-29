@@ -43,7 +43,7 @@ export default function Landing() {
         <Scene priority position="object-[62%_100%] sm:object-bottom" />
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-4 py-4 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
           <nav className="nav hidden gap-7 md:flex" aria-label="Page">
-            <a href="#example" className="hover:underline">Example</a><a href="#agents" className="hover:underline">Agents</a><a href={REPO} className="hover:underline">Code</a>
+            <Link href="/example" className="hover:underline">Example</Link><a href="#agents" className="hover:underline">Agents</a><a href={REPO} className="hover:underline">Code</a>
           </nav>
           <span className="flex items-center gap-2 text-xl font-medium"><Mark className="size-6" />GOS-IP</span>
           <Link href="/dashboard" className="btn-primary nav justify-self-end">Open dashboard</Link>
@@ -55,6 +55,7 @@ export default function Landing() {
             <Link href="/investigations/new" className="btn-primary">Start an investigation</Link>
             <DemoButton />
           </div>
+          <p className="mt-5"><Link href="/example" className="font-medium underline underline-offset-4 hover:no-underline">Or read a finished investigation, no sign-in needed</Link></p>
         </main>
       </div>
 
@@ -65,6 +66,7 @@ export default function Landing() {
             <p className="mt-4 text-soft">This was submitted to the live app:</p>
             <blockquote className="mt-4 border-l-2 border-pine pl-4 text-lg">A funicular railway car crashed in Lisbon, Portugal on 3 September 2025. A message group says more than thirty people died and that the cable had snapped.</blockquote>
             <p className="mt-4 text-soft">The crash was real. The death toll was not. Three of the five findings are shown here, with the words each source used.</p>
+            <Link href="/example" className="btn-quiet mt-6">Read a full report on this crash</Link>
           </div>
           <ul className="space-y-4">
             {FINDINGS.map((f) => (

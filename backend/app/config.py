@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     upload_dir: str = "uploads"
 
+    example_investigation_id: str = ""  # one finished investigation that anyone may read, chosen by the operator
+
     max_review_iterations: int = 1
     agent_max_attempts: int = 3
     agent_timeout_s: int = 300

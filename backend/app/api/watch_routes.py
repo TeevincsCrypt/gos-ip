@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from ..config import get_settings
 from ..orchestration.watch_graph import searches_per_check
 from .auth import current_user
-from .routes import Review, owned
+from .routes import Review, owned, readable
 
 router = APIRouter(prefix="/api")
 INTERVALS = (15, 30, 60, 360, 720, 1440)
@@ -138,7 +138,7 @@ async def act(body: WatchAction, request: Request, inv: dict = Depends(owned)) -
 
 
 @router.get("/investigations/{investigation_id}/versions/{version}")
-async def version(version: int, request: Request, inv: dict = Depends(owned)) -> dict:
+async def version(version: int, request: Request, inv: dict = Depends(readable)) -> dict:
     v = await request.app.state.repo.version(str(inv["id"]), version)
     if not v:
         raise HTTPException(404, "Version not found")

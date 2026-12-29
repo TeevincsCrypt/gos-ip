@@ -8,7 +8,7 @@ export class ApiError extends Error {
 
 async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const auth = await authHeaders();
-  if (!auth) throw new ApiError("Sign in to continue.", 401);
+  if (!auth && init.method) throw new ApiError("Sign in to continue.", 401);
   let res: Response;
   try {
     res = await fetch(`${BASE}/api${path}`, { ...init, headers: { ...auth, ...init.headers } });

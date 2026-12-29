@@ -26,7 +26,7 @@ function PlaceItem({ l, data }: { l: MapLocation; data: MapData }) {
 }
 
 export function IncidentPanel({ incident: i, data, onClose, onSelect, onDecide, error }: {
-  incident: MapIncident; data: MapData; onClose: () => void; onSelect: (id: string) => void; onDecide: (id: string, s: "confirmed" | "dismissed") => void; error: string | null;
+  incident: MapIncident; data: MapData; onClose?: () => void; onSelect: (id: string) => void; onDecide: (id: string, s: "confirmed" | "dismissed") => void; error: string | null;
 }) {
   const all = data.locations.filter((l) => l.investigation_id === i.id);
   const community = all.filter((l) => l.origin === "community");
@@ -48,12 +48,12 @@ export function IncidentPanel({ incident: i, data, onClose, onSelect, onDecide, 
   ];
   return (
     <div className="p-5 text-sm">
-      <button onClick={onClose} className="inline-flex items-center gap-1.5 text-signal hover:underline"><ArrowLeft className="size-4" aria-hidden />All incidents</button>
+      {onClose && <button onClick={onClose} className="inline-flex items-center gap-1.5 text-signal hover:underline"><ArrowLeft className="size-4" aria-hidden />All incidents</button>}
       <h2 className="mt-3 text-xl font-medium">{i.title}</h2>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"><RunBadge status={i.status} updated={i.update_pending} />{i.overall_confidence && <ConfidenceMeter level={i.overall_confidence} />}</div>
       {(i.status !== "completed" || i.update_pending) && <p className="mt-2 text-doubt">Not approved by a person. Treat this as a draft.</p>}
       {i.summary && <p className="mt-3 text-soft">{i.summary}</p>}
-      <Link href={`/investigations/${i.id}`} className="btn-primary mt-4">Open investigation</Link>
+      {onClose && <Link href={`/investigations/${i.id}`} className="btn-primary mt-4">Open investigation</Link>}
       <dl className="mt-5 grid grid-cols-[6.5rem_1fr] gap-y-1.5 border-t border-line pt-4">{facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="[overflow-wrap:anywhere]">{v}</dd></div>)}</dl>
       {now.length > 0 && <section className="mt-5"><h3 className="font-medium">{conflict ? "Sources disagree about the place" : "Stated places"}</h3>
         {conflict && <p className="mt-1 text-muted">All of them are shown. GOS-IP does not decide which is right.</p>}
