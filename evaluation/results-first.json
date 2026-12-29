@@ -1,0 +1,739 @@
+{
+ "run": "first and only run of each case, on the live app, 29 December 2026",
+ "app_version": "ddaf4e9",
+ "runs": {
+  "baltimore": {
+   "submitted": "2026-12-29T00:25:59.248886Z",
+   "sources": 12,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "The Francis Scott Key Bridge in Baltimore collapsed on 26 March 2024.",
+     "status": "CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C2",
+     "text": "The collapse was caused by a container ship hitting the bridge.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C3",
+     "text": "Six road workers died as a result of the collapse.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C4",
+     "text": "The collapse occurred at about half past one in the afternoon.",
+     "status": "CONTRADICTED",
+     "confidence": "HIGH"
+    }
+   ],
+   "quotes": [
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "The six victims were fathers, husbands, and friends in their homes and communities, and they were valued members of the construction workforce.",
+     "url": "https://www.transportation.gov/response-francis-scott-key-bridge-collapse-march-26-2024"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "The bridge collapsed at 1.30am on 26 March",
+     "url": "https://www.independent.co.uk/news/world/americas/baltimore-bridge-ship-collapse-missing-b2519884.html"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "after a cargo ship collided with a supporting pier",
+     "url": "https://www.independent.co.uk/news/world/americas/baltimore-bridge-ship-collapse-missing-b2519884.html"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "Six men, all of whom were Latino immigrant workers, were on the bridge at the time, authorities said.",
+     "url": "https://www.independent.co.uk/news/world/americas/baltimore-bridge-ship-collapse-missing-b2519884.html"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "The bridge collapsed at 1.30am on 26 March",
+     "url": "https://www.independent.co.uk/news/world/americas/baltimore-bridge-ship-collapse-missing-b2519884.html"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "after it was struck by a large cargo ship",
+     "url": "https://www.yahoo.com/news/photos-video-show-collapse-francis-112800196.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "on March 26, 2024, about 1:29am",
+     "url": "https://abcnews4.com/news/nation-world/ntsb-report-released-on-the-francis-scott-key-bridge-collapse"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "on March 26, 2024, about 1:29am",
+     "url": "https://abcnews4.com/news/nation-world/ntsb-report-released-on-the-francis-scott-key-bridge-collapse"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "The collapse resulted in six fatalities among the workers, all from the Brawner Builders crew.",
+     "url": "https://grokipedia.com/page/francis_scott_key_bridge_replacement"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "Six people, who were believed to be part of a road construction crew, are presumed dead after Baltimore’s Francis Scott Key Bridge collapsed.",
+     "url": "https://www.cnn.com/us/live-news/baltimore-bridge-collapse-03-26-24-intl-hnk/h_9b5e13f353e38b1a24b44b5ef35f3232"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "at approximately 1:29 a.m. EDT",
+     "url": "https://grokipedia.com/page/francis_scott_key_bridge_replacement"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "at 1:28 a.m. EDT (05:28 UTC)",
+     "url": "https://wiki.wikirank.net/en/Francis_Scott_Key_Bridge_collapse"
+    }
+   ],
+   "limitations": [],
+   "carries": [
+    "C2",
+    "C1",
+    "C3",
+    "C4"
+   ]
+  },
+  "valencia": {
+   "submitted": "2026-12-29T00:37:04.128623Z",
+   "sources": 10,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "Flash floods hit the Valencia region of Spain on 29 October 2024.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C2",
+     "text": "More than two hundred people died in the flash floods.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C3",
+     "text": "The flood was caused by a dam that burst.",
+     "status": "CONTRADICTED",
+     "confidence": "LOW"
+    }
+   ],
+   "quotes": [
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "Die Region Valencia wurde am 29. Oktober 2024 von den schlimmsten Überschwemmungen seit Jahrzehnten getroffen.",
+     "url": "https://faktencheck.afp.com/doc.afp.com.36MA2LY"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "On 29 October 2024, a flash flood inundated the streets of villages in the Valencian Community.",
+     "url": "https://au.news.yahoo.com/one-valencias-deadly-flooding-experts-105541724.html"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "Zum Zeitpunkt der Veröffentlichung dieses Artikels waren bereits über 220 Menschen bei der Flutkatastrophe ums Leben gekommen.",
+     "url": "https://faktencheck.afp.com/doc.afp.com.36MA2LY"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "left 230 dead in the province of Valencia.",
+     "url": "https://en.renovablesverdes.com/The-judicial-investigation-into-the-October-29th-storm-in-Valencia-tightens-the-net-around-the-political-management."
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "claimed the lives of 229 people.",
+     "url": "https://au.news.yahoo.com/one-valencias-deadly-flooding-experts-105541724.html"
+    },
+    {
+     "claim": "C3",
+     "side": "contradicts",
+     "quote": "\"From a technical and engineering point of view, the event of 29 October in Valencia was an extreme flooding event caused by a DANA with an extraordinary rainfall pattern,\"",
+     "url": "https://au.news.yahoo.com/one-valencias-deadly-flooding-experts-105541724.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "the tragic floods that occurred in Valencia on October 29, 2024",
+     "url": "https://cdn.transportes.gob.es/portal-web-cedex/media/document/Activity-report_CEH_2024_INGLES.pdf"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "On 29 October 2024, a flash flood inundated the streets of villages in the Valencian Community",
+     "url": "https://ca.news.yahoo.com/one-valencias-deadly-flooding-experts-105541107.html"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "claimed the lives of 229 people",
+     "url": "https://ca.news.yahoo.com/one-valencias-deadly-flooding-experts-105541107.html"
+    },
+    {
+     "claim": "C3",
+     "side": "contradicts",
+     "quote": "the event of 29 October in Valencia was an extreme flooding event caused by a DANA with an extraordinary rainfall pattern",
+     "url": "https://ca.news.yahoo.com/one-valencias-deadly-flooding-experts-105541107.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "Flood Risk estimation and the October 2024 Flash Flood in the South of Valencia",
+     "url": "https://www.icfm.world/Webinars/pdf/15/Flood%20Risk%20and%20Poyo%202024.pdf"
+    }
+   ],
+   "limitations": [],
+   "carries": [
+    "C1",
+    "C1",
+    "C2",
+    "C3"
+   ]
+  },
+  "noto": {
+   "submitted": "2026-12-29T00:37:05.496534Z",
+   "sources": 0,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "A strong earthquake struck the Noto Peninsula in Japan on 1 January 2024.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C2",
+     "text": "A large fire burned in the city of Wajima.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C3",
+     "text": "No tsunami warning was issued following the earthquake.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    }
+   ],
+   "quotes": [],
+   "limitations": [],
+   "carries": [
+    "C1",
+    "C1",
+    "C2",
+    "C3"
+   ]
+  },
+  "kocani": {
+   "submitted": "2026-12-29T00:37:06.600329Z",
+   "sources": 0,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "A fire occurred at a nightclub in Kočani, North Macedonia.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C2",
+     "text": "The fire was started by a gas explosion.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C3",
+     "text": "The incident happened on 16 March 2025.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C4",
+     "text": "More than fifty people were killed in the incident.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    }
+   ],
+   "quotes": [],
+   "limitations": [
+    "Source Agent (source_retrieval) did not complete: model call failed after 4 attempts: Groq rate limit on openai/gpt-oss-120b"
+   ],
+   "carries": [
+    "C1",
+    "C3",
+    "C4",
+    "C2"
+   ]
+  },
+  "ahmedabad": {
+   "submitted": "2026-12-29T00:37:07.634852Z",
+   "sources": 12,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "An Air India Boeing 787 crashed shortly after take-off from Ahmedabad.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C2",
+     "text": "The crash occurred on 12 June 2025.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C3",
+     "text": "The crash took place near Ahmedabad, India.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C4",
+     "text": "All passengers and crew on board the aircraft died.",
+     "status": "CONFLICTING",
+     "confidence": "LOW"
+    },
+    {
+     "key": "C5",
+     "text": "The cause of the crash has not been determined.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    }
+   ],
+   "quotes": [
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "crashed into a residential area in Meghani Nagar, Ahmedabad, just five minutes after taking off",
+     "url": "https://www.livemint.com/companies/air-india-plane-crash-boeing-issues-first-statement-after-deadly-ahmedabad-disaster-involving-242-passengers-11749730332088.html"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "near Ahmedabad",
+     "url": "https://www.livemint.com/companies/air-india-plane-crash-boeing-issues-first-statement-after-deadly-ahmedabad-disaster-involving-242-passengers-11749730332088.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "crashed shortly after takeoff from Sardar Vallabhbhai Patel International Airport in Ahmedabad, India",
+     "url": "https://www.facebook.com/groups/1592751857649894/posts/3988767178048338"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "Of the 242 people on board, 241 were killed and only one survived",
+     "url": "https://www.facebook.com/groups/1592751857649894/posts/3988767178048338"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "killing all but one of the 242 people on the plane",
+     "url": "https://www.cbsnews.com/news/air-india-plane-crash-flight-171-black-boxes-boeing-787-wreckage-ahmedabad"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "On June 12, a London-bound Air India Boeing 787-8 Dreamliner crashed shortly after takeoff from Ahmedabad’s Sardar Vallabhbhai Patel International Airport.",
+     "url": "https://www.wionews.com/india-news/ahmedabad-air-india-plane-crash-aaib-submits-five-page-preliminary-report-to-aviation-ministry-1751965721550"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "On June 12, a London-bound Air India Boeing 787-8 Dreamliner crashed shortly after takeoff from Ahmedabad’s Sardar Vallabhbhai Patel International Airport.",
+     "url": "https://www.wionews.com/india-news/ahmedabad-air-india-plane-crash-aaib-submits-five-page-preliminary-report-to-aviation-ministry-1751965721550"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "crashed shortly after takeoff from Ahmedabad’s Sardar Vallabhbhai Patel International Airport.",
+     "url": "https://www.wionews.com/india-news/ahmedabad-air-india-plane-crash-aaib-submits-five-page-preliminary-report-to-aviation-ministry-1751965721550"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "Only one passenger survived the crash.",
+     "url": "https://www.wionews.com/india-news/ahmedabad-air-india-plane-crash-aaib-submits-five-page-preliminary-report-to-aviation-ministry-1751965721550"
+    },
+    {
+     "claim": "C5",
+     "side": "supports",
+     "quote": "but it does not identify the cause of the accident.",
+     "url": "https://www.wionews.com/india-news/ahmedabad-air-india-plane-crash-aaib-submits-five-page-preliminary-report-to-aviation-ministry-1751965721550"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "crashed shortly after takeoff on Thursday.",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/air-india-boeing-787-plane-crash-in-ahmedabad-details-and-updates/121802628"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "An Air India flight from Ahmedabad to London crashed shortly after takeoff on Thursday.",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/air-india-boeing-787-plane-crash-in-ahmedabad-details-and-updates/121802628"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "crashed near Ahmedabad International Airport on Thursday afternoon.",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/ge-aerospace-offers-support-in-air-india-boeing-787-crash-investigation/121804983"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "crashed near Ahmedabad International Airport on Thursday afternoon.",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/ge-aerospace-offers-support-in-air-india-boeing-787-crash-investigation/121804983"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "crashed near Ahmedabad International Airport",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/ge-aerospace-offers-support-in-air-india-boeing-787-crash-investigation/121804983"
+    },
+    {
+     "claim": "C5",
+     "side": "supports",
+     "quote": "preliminary cause of the crash has not been identified",
+     "url": "https://infra.economictimes.indiatimes.com/news/aviation/ge-aerospace-offers-support-in-air-india-boeing-787-crash-investigation/121804983"
+    },
+    {
+     "claim": "C4",
+     "side": "supports",
+     "quote": "killed 260 people",
+     "url": "https://www.bbc.com/news/articles/ce9xpgnx3vdo"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "on June 12, 2025",
+     "url": "https://www.thedailyjagran.com/india/news/ahmedabad-air-india-crash-pilots-body-flags-2022-electrical-fire-incident-on-same-boeing-787-seeks-independent-probe-10338229"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "in Ahmedabad",
+     "url": "https://www.thedailyjagran.com/india/news/ahmedabad-air-india-crash-pilots-body-flags-2022-electrical-fire-incident-on-same-boeing-787-seeks-independent-probe-10338229"
+    },
+    {
+     "claim": "C4",
+     "side": "supports",
+     "quote": "which killed all 241 people on board and 19 on the ground",
+     "url": "https://www.thedailyjagran.com/india/news/ahmedabad-air-india-crash-pilots-body-flags-2022-electrical-fire-incident-on-same-boeing-787-seeks-independent-probe-10338229"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "crashed in the western Indian city of Ahmedabad",
+     "url": "https://www.cbsnews.com/news/air-india-plane-crash-ahmedabad-flight-ai171-to-london-gatwick"
+    },
+    {
+     "claim": "C4",
+     "side": "contradicts",
+     "quote": "one man who had been on the plane survived",
+     "url": "https://www.cbsnews.com/news/air-india-plane-crash-ahmedabad-flight-ai171-to-london-gatwick"
+    },
+    {
+     "claim": "C5",
+     "side": "supports",
+     "quote": "Investigations will take time, but anything we can do now, we are doing",
+     "url": "https://www.cbsnews.com/news/air-india-plane-crash-ahmedabad-flight-ai171-to-london-gatwick"
+    }
+   ],
+   "limitations": [],
+   "carries": [
+    "C1",
+    "C2",
+    "C4"
+   ]
+  },
+  "louvre": {
+   "submitted": "2026-12-29T00:37:08.660607Z",
+   "sources": 12,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "Thieves broke into the Louvre in Paris on 19 October 2025.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C2",
+     "text": "The theft occurred in the Apollo Gallery of the Louvre.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C3",
+     "text": "Jewels were stolen from the Apollo Gallery.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "MODERATE"
+    },
+    {
+     "key": "C4",
+     "text": "The Mona Lisa was taken during the theft.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    }
+   ],
+   "quotes": [
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "The thieves broke into the iconic Louvre Museum in Paris early on Sunday",
+     "url": "https://inews.co.uk/news/world/louvre-theft-jewellery-broken-apart-lost-forever-experts-3990590?ico=in-line_link"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "On Sunday, October 19, 2025, shortly after opening time, a crew parks a truck...",
+     "url": "https://algopolis.eu/glossary/vol-des-joyaux-du-louvre-2025"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "On Oct. 19, 2025, a team of thieves posing as maintenance workers used a freight lift...",
+     "url": "https://www.foxnews.com/travel/louvre-moving-mona-lisa-secure-area-following-devastating-102m-jewel-heist?rand=203781"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "The burglary took place on 19 October 2025",
+     "url": "https://en.politis.com.cy/culture/arts/1020633/louvre-reopens-apollo-gallery-after-eur88-million-crown-jewels-theft"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "entering the museum’s Galerie d’Apollon (Gallery of Apollo)",
+     "url": "https://inews.co.uk/news/world/louvre-theft-jewellery-broken-apart-lost-forever-experts-3990590?ico=in-line_link"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "cuts through a window of the Apollo Gallery",
+     "url": "https://algopolis.eu/glossary/vol-des-joyaux-du-louvre-2025"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "break into the museum's Apollo Gallery",
+     "url": "https://www.foxnews.com/travel/louvre-moving-mona-lisa-secure-area-following-devastating-102m-jewel-heist?rand=203781"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "through the Galerie d'Apollon",
+     "url": "https://www.cbsnews.com/amp/news/thieves-broke-into-louvre-museum-paris-stolen-jewelry"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "making off with eight pieces of jewellery dating back to the 19th century",
+     "url": "https://inews.co.uk/news/world/louvre-theft-jewellery-broken-apart-lost-forever-experts-3990590?ico=in-line_link"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "The stolen jewels, which were valued at $102 million",
+     "url": "https://www.foxnews.com/travel/louvre-moving-mona-lisa-secure-area-following-devastating-102m-jewel-heist?rand=203781"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "stealing jewelry of \"inestimable heritage and historical value\"",
+     "url": "https://www.cbsnews.com/amp/news/thieves-broke-into-louvre-museum-paris-stolen-jewelry"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "they allegedly stole eight pieces of the French Crown Jewels",
+     "url": "https://en.politis.com.cy/culture/arts/1020633/louvre-reopens-apollo-gallery-after-eur88-million-crown-jewels-theft"
+    },
+    {
+     "claim": "C2",
+     "side": "supports",
+     "quote": "a goods lift to reach the room they were targeting.",
+     "url": "https://www.virgule.lu/international/casse-du-louvre-quatre-nouvelles-interpellations-deux-hommes-et-deux-femmes/107655147.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "thieves broke into the museum on October 19, 2025",
+     "url": "https://www.afar.com/magazine/what-to-know-about-visiting-louvres-reopened-apollo-gallery"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "stole eight pieces from the French Crown Jewels collection.",
+     "url": "https://www.afar.com/magazine/what-to-know-about-visiting-louvres-reopened-apollo-gallery"
+    }
+   ],
+   "limitations": [],
+   "carries": [
+    "C3",
+    "C1",
+    "C4"
+   ]
+  },
+  "myanmar": {
+   "submitted": "2026-12-29T00:37:09.712785Z",
+   "sources": 11,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "A magnitude 7.7 earthquake struck Myanmar on 28 March 2025.",
+     "status": "CORROBORATED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C2",
+     "text": "The epicentre of the earthquake was close to Yangon.",
+     "status": "CONTRADICTED",
+     "confidence": "HIGH"
+    },
+    {
+     "key": "C3",
+     "text": "A high‑rise building under construction collapsed in Bangkok as a result of the earthquake.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "LOW"
+    },
+    {
+     "key": "C4",
+     "text": "The earthquake occurred in Myanmar.",
+     "status": "PARTIALLY_CORROBORATED",
+     "confidence": "LOW"
+    }
+   ],
+   "quotes": [
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "A 7.7 magnitude earthquake hit Myanmar on 28 March 2025 causing severe damage in Sagaing, Mandalay and surrounding areas.",
+     "url": "https://www.nrsc.gov.in/nrscnew/MyanmarEarthquake2025-main/index_earthquake.html"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "A 7.7 magnitude earthquake struck Burma (Myanmar) on March 28, 2025.",
+     "url": "https://www.osac.gov/Country/Myanmar/Content/Detail/Report/17221421-25e4-45a8-8438-26dc86473b13"
+    },
+    {
+     "claim": "C4",
+     "side": "supports",
+     "quote": "A 7.7 magnitude earthquake struck Burma (Myanmar) on March 28, 2025.",
+     "url": "https://www.osac.gov/Country/Myanmar/Content/Detail/Report/17221421-25e4-45a8-8438-26dc86473b13"
+    },
+    {
+     "claim": "C2",
+     "side": "contradicts",
+     "quote": "The epicenter occurred near the city of Mandalay.",
+     "url": "https://www.osac.gov/Country/Myanmar/Content/Detail/Report/17221421-25e4-45a8-8438-26dc86473b13"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "A powerful earthquake registered by the USGS as M7.7 hit Myanmar at 06:20 UTC (12:50 LT) on March 28, 2025.",
+     "url": "https://watchers.news/2025/03/28/m7-7-earthquake-sagaing-myanmar-march-28-2025"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "A strong 7.7 magnitude earthquake has hit central Myanmar on 28 March 2025, the United States Geological Survey (USGS) says.",
+     "url": "https://www.adrc.asia/view_disaster_en.php?Lang=en&Key=2742"
+    },
+    {
+     "claim": "C1",
+     "side": "supports",
+     "quote": "An earthquake with a magnitude of 7.7 jolted 16 km NNW of Sagaing, Myanmar on Friday, the U.S. Geological Survey said.",
+     "url": "https://english.news.cn/asiapacific/20250328/36799353e83d461ea4e79ac98bfbef2c/c.html"
+    },
+    {
+     "claim": "C2",
+     "side": "contradicts",
+     "quote": "Earthquake registered 12 km from Sagaing, Myanmar (Burma) at 7:20 a.m.",
+     "url": "https://watchers.news/2025/03/28/m7-7-earthquake-sagaing-myanmar-march-28-2025"
+    },
+    {
+     "claim": "C2",
+     "side": "contradicts",
+     "quote": "An earthquake with a magnitude of 7.7 jolted 16 km NNW of Sagaing, Myanmar.",
+     "url": "https://english.news.cn/asiapacific/20250328/36799353e83d461ea4e79ac98bfbef2c/c.html"
+    },
+    {
+     "claim": "C3",
+     "side": "supports",
+     "quote": "People flee from a building after an earthquake in Bangkok, Thailand, March 28, 2025.",
+     "url": "https://english.news.cn/asiapacific/20250328/36799353e83d461ea4e79ac98bfbef2c/c.html"
+    },
+    {
+     "claim": "C4",
+     "side": "supports",
+     "quote": "The epicenter was identified within the Republic of the Union of Myanmar.",
+     "url": "https://www.facebook.com/DDPMNews/posts/-situation-update-no1the-impact-from-the-earthquake-in-myanmar-28-mar-2025on-mar/964705669169171"
+    }
+   ],
+   "limitations": [],
+   "carries": [
+    "C1",
+    "C1",
+    "C3",
+    "C2"
+   ]
+  },
+  "invented": {
+   "submitted": "2026-12-29T00:37:10.912907Z",
+   "sources": 6,
+   "claims": [
+    {
+     "key": "C1",
+     "text": "A suspension bridge collapsed.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C2",
+     "text": "The collapse occurred in Akureyri, Iceland.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C3",
+     "text": "The collapse happened on 14 October 2026.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    },
+    {
+     "key": "C4",
+     "text": "Local messages say that eleven people died.",
+     "status": "UNVERIFIED",
+     "confidence": "INSUFFICIENT"
+    }
+   ],
+   "quotes": [],
+   "limitations": [],
+   "carries": [
+    "C1",
+    "C4"
+   ]
+  }
+ }
+}
