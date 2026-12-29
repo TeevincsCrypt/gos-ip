@@ -9,11 +9,11 @@ import { ChangeItem } from "./WatchView";
 
 const REVIEW = { approved: "Approved", rejected: "Rejected" };
 
-export function HistoryView({ id }: { id: string }) {
-  const { data, error } = useLoad<Detail>(`/investigations/${id}`);
+export function HistoryView({ id, root = `/investigations/${id}` }: { id: string; root?: string }) {
+  const { data, error } = useLoad<Detail>(root);
   const [open, setOpen] = useState<number | null>(null);
   if (!data) return error ? <Notice tone="contra">{error}</Notice> : <Loading what="the version history" />;
-  if (open !== null) return <OldVersion id={id} n={open} detail={data} onClose={() => setOpen(null)} />;
+  if (open !== null) return <OldVersion id={id} root={root} n={open} detail={data} onClose={() => setOpen(null)} />;
   const sources = new Map(data.report?.report_json.sources.map((s) => [s.key, s]));
   return (
     <div className="max-w-3xl">
@@ -29,8 +29,8 @@ export function HistoryView({ id }: { id: string }) {
   );
 }
 
-function OldVersion({ id, n, detail, onClose }: { id: string; n: number; detail: Detail; onClose: () => void }) {
-  const { data, error } = useLoad<VersionDetail>(`/investigations/${id}/versions/${n}`);
+function OldVersion({ id, root, n, detail, onClose }: { id: string; root: string; n: number; detail: Detail; onClose: () => void }) {
+  const { data, error } = useLoad<VersionDetail>(`${root}/versions/${n}`);
   if (!data) return error ? <Notice tone="contra">{error}</Notice> : <Loading what={`version ${n}`} />;
   return <div className="space-y-6"><Notice><span>Version {n}, saved {when(data.created_at)}. {n === detail.investigation.current_version ? "This is the current version." : "A later version exists."}</span><button className="btn-quiet" onClick={onClose}>Back to all versions</button></Notice>
     <ReportBody id={id} r={data.report_json} markdown={data.report_markdown} inv={detail.investigation} media={detail.media} /></div>;

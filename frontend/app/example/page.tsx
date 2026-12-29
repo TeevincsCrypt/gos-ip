@@ -20,12 +20,12 @@ const HINT: Record<(typeof TABS)[number][0], string> = {
   activity: "Every step as it was recorded, with the time, model, tokens and tool calls.",
   graph: "Select a claim to see which sources support or contradict it.",
   map: "Where the sources and the report place the incident, and how exactly. A dashed circle means only the area is known.",
-  history: "Watchtower adds a version when it finds something important later. Earlier versions stay as they were.",
+  history: "Watchtower adds a version when it finds something important later. This page shows approved versions only.",
 };
 const none = () => {};
 
 function ExampleMap() {
-  const { data, error } = useLoad<MapData>("/example/map");
+  const { data, error } = useLoad<MapData>(`${ROOT}/map`);
   const pins = useMemo(() => (data ? pinsFor(data, data.incidents, new Set(LAYERS.map(([k]) => k).filter((k) => k !== "earlier"))) : []), [data]);
   if (!data) return error ? <Notice tone="contra">{error}</Notice> : <Loading what="the map" />;
   if (!data.incidents.length) return <Notice>This investigation has no place on the map.</Notice>;
@@ -37,9 +37,11 @@ function ExampleMap() {
   );
 }
 
-function Finished({ id }: { id: string }) {
+const ROOT = "/example";
+
+function Finished() {
   const router = useRouter();
-  const live = useLoad<Live>(`/investigations/${id}/live`);
+  const live = useLoad<Live>(`${ROOT}/live`);
   const asked = useSearchParams().get("view");
   const view = TABS.find(([t]) => t === asked)?.[0] ?? "report";
   if (!live.data) return live.error ? <Notice tone="contra">{live.error}</Notice> : <Loading what="the investigation" />;
@@ -57,16 +59,11 @@ function Finished({ id }: { id: string }) {
       </div>
       <p className="mt-4 text-sm text-soft">{HINT[view]}</p>
       <div className="mt-6" role="tabpanel">
-        {view === "activity" ? <LiveView live={live.data} reload={none} /> : view === "graph" ? <GraphView id={id} refreshKey="example" />
-          : view === "map" ? <ExampleMap /> : view === "history" ? <HistoryView id={id} /> : <ReportView id={id} onReviewed={none} />}
+        {view === "activity" ? <LiveView live={live.data} reload={none} /> : view === "graph" ? <GraphView id={inv.id} root={ROOT} refreshKey="example" />
+          : view === "map" ? <ExampleMap /> : view === "history" ? <HistoryView id={inv.id} root={ROOT} /> : <ReportView id={inv.id} root={ROOT} onReviewed={none} />}
       </div>
     </>
   );
-}
-
-function Example() {
-  const { data, error } = useLoad<{ id: string }>("/example");
-  return data ? <Finished id={data.id} /> : error ? <Notice tone="contra">{error}</Notice> : <Loading what="the example" />;
 }
 
 export default function ExamplePage() {
@@ -76,7 +73,7 @@ export default function ExamplePage() {
         <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-medium"><Mark className="size-5" />GOS-IP</Link>
         <Link href="/investigations/new" className="btn-primary">Start your own</Link>
       </header>
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6"><Suspense fallback={<Loading what="the example" />}><Example /></Suspense></main>
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6"><Suspense fallback={<Loading what="the example" />}><Finished /></Suspense></main>
     </>
   );
 }

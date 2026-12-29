@@ -12,6 +12,8 @@ Create a service from this repository with the root directory `backend`. Set:
 
 `GROQ_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SEARCH_PROVIDER`, `SEARCH_API_KEY`, `AUTH_MODE=supabase`, `CORS_ORIGINS=https://<your Vercel domain>`
 
+Optional: `EXAMPLE_INVESTIGATION_ID`, the id of one approved investigation that anyone may read at `/example`. Read all of it before you publish it.
+
 The Watchtower scheduler starts with the API. Keep one replica awake (serverless sleep off), or nothing is monitored. To run it as its own service, add a second service from `backend` with the start command `python -m app.worker`, and set `RUN_SCHEDULER=false` on the API. The optional limits are listed in `.env.example`.
 
 Accepted community reports are read by the same scheduler. Video needs no system package: `imageio-ffmpeg` brings its own `ffmpeg`.

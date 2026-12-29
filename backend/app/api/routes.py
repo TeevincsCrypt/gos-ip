@@ -47,38 +47,6 @@ async def owned(investigation_id: UUID, request: Request, user: str = Depends(cu
     return row
 
 
-async def readable(investigation_id: UUID, request: Request) -> dict:
-    """The owner's own investigation, or the public example, which needs no account. For reading only."""
-    if str(investigation_id) == get_settings().example_investigation_id and (row := await _example(request)):
-        return {k: v for k, v in row.items() if k != "user_id"}
-    return await owned(investigation_id, request, await current_user(request))
-
-
-async def _example(request: Request) -> dict | None:
-    key = get_settings().example_investigation_id
-    row = await request.app.state.repo.get_investigation(key) if key else None
-    return row if row and row["status"] == "completed" else None
-
-
-@router.get("/example")
-async def example(request: Request) -> dict:
-    row = await _example(request)
-    if not row:
-        raise HTTPException(404, "There is no public example at the moment")
-    return {"id": row["id"], "title": row["title"]}
-
-
-@router.get("/example/map")
-async def example_map(request: Request) -> dict:
-    """The example's own places only. Nothing else its owner has is included."""
-    row = await _example(request)
-    if not row:
-        raise HTTPException(404, "There is no public example at the moment")
-    m = await request.app.state.watch.map(str(row["user_id"]))
-    return {"incidents": [i for i in m["incidents"] if i["id"] == row["id"]], "links": [], "synthetic": 0,
-            **{k: [x for x in m[k] if x["investigation_id"] == row["id"]] for k in ("locations", "sources")}}
-
-
 async def _check_quota(request: Request, user: str) -> None:
     limit = get_settings().max_investigations_per_user_per_day
     if await request.app.state.repo.count_recent(user) >= limit:
@@ -158,17 +126,17 @@ async def start(request: Request, inv: dict = Depends(owned)) -> dict:
 
 
 @router.get("/investigations/{investigation_id}/live")
-async def live(request: Request, after: int = 0, inv: dict = Depends(readable)) -> dict:
+async def live(request: Request, after: int = 0, inv: dict = Depends(owned)) -> dict:
     return {"investigation": inv, **await request.app.state.repo.live(str(inv["id"]), after)}
 
 
 @router.get("/investigations/{investigation_id}")
-async def detail(request: Request, inv: dict = Depends(readable)) -> dict:
+async def detail(request: Request, inv: dict = Depends(owned)) -> dict:
     return {"investigation": inv, **await request.app.state.repo.findings(str(inv["id"]))}
 
 
 @router.get("/investigations/{investigation_id}/graph")
-async def evidence_graph(request: Request, inv: dict = Depends(readable)) -> dict:
+async def evidence_graph(request: Request, inv: dict = Depends(owned)) -> dict:
     return graph_view.build(inv, await request.app.state.repo.findings(str(inv["id"])))
 
 

@@ -105,8 +105,8 @@ function Details({ node, graph, select }: { node: GraphNode; graph: EvidenceGrap
   );
 }
 
-export default function GraphView({ id, refreshKey }: { id: string; refreshKey: string }) {
-  const { data, error } = useLoad<EvidenceGraph>(`/investigations/${id}/graph?v=${encodeURIComponent(refreshKey)}`);
+export default function GraphView({ id, root = `/investigations/${id}`, refreshKey }: { id: string; root?: string; refreshKey: string }) {
+  const { data, error } = useLoad<EvidenceGraph>(`${root}/graph?v=${encodeURIComponent(refreshKey)}`);
   const [selected, setSelected] = useState<string | null>(null);
   const flow = useMemo(() => (data ? layout(data) : null), [data]);
   const shown = useMemo(() => (flow ? focus(flow, selected) : null), [flow, selected]);

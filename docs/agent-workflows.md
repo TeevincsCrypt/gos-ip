@@ -15,6 +15,8 @@ All agents return JSON validated against the schemas in `backend/app/schemas/age
 
 ## The review loop
 
+Search queries are plain words: operators such as `site:` are removed. If the first searches find nothing, the Source Agent makes one broader attempt. Claims left without evidence get one second look at the sources already read.
+
 The reviewer can request more searches once by default (`MAX_REVIEW_ITERATIONS`). New sources go back through the Geo-Temporal and Verification agents, then to a final review. After that, only fixed rules can change a status.
 
 ## What the model does not decide

@@ -102,6 +102,7 @@ Each independent group of sources counts once, at its strongest weight: official
 ## Security
 
 - The API checks the Supabase token and ownership on every request. Row-level security also limits direct reads to the owner.
+- The operator can make one approved investigation readable without an account, by setting `EXAMPLE_INVESTIGATION_ID`. The public sees only the last version that a person approved, so a new Watchtower update stays private until it is reviewed. The owner, community link and Watchtower settings are never shown.
 - Checkpoints live in a separate `langgraph` schema that Supabase's API does not expose.
 - Retrieved text and reports are marked as untrusted in prompts. Agents have no tools that write outside the investigation.
 - The page fetcher refuses private and internal addresses, including after redirects. It checks the address before connecting, so a hostile DNS server that changes its answer in between remains a residual risk.

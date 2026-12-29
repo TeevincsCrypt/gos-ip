@@ -10,6 +10,10 @@ When something happens, the first reports are partial, copied from each other an
 
 ## Try it
 
+**To look around without an account**, read a [finished investigation](https://gos-ip.vercel.app/example) with its evidence graph, map and history.
+
+**To see the agents work:**
+
 1. Open [gos-ip.vercel.app](https://gos-ip.vercel.app) and choose **Continue as guest**.
 2. Choose **Run the demo investigation**. The demo incident and its sources are fictional, but the agents really run.
 3. Watch the agents work, then read the report and approve or reject it.
@@ -20,7 +24,7 @@ All visitors share a daily AI allowance of about 14 investigations. If it runs o
 
 ## An example
 
-We gave GOS-IP a report about the Lisbon funicular crash of 3 September 2025, with one false statement in it: that more than thirty people had died. The agents confirmed the crash from independent news coverage, and marked the death toll as **contradicted**, because the sources reported 15 or 16 deaths.
+We gave GOS-IP a report about the Lisbon funicular crash of 3 September 2025, with one false statement in it: that more than thirty people had died. The agents confirmed the crash from independent news coverage, and marked the death toll as **contradicted**, because the sources reported 15 or 16 deaths. [Read a full report on this crash](https://gos-ip.vercel.app/example).
 
 ![Report on the Lisbon crash: four claims supported, and the claim of more than thirty deaths contradicted](docs/screenshots/report.png)
 
@@ -63,6 +67,17 @@ flowchart TD
 - **Copies count once.** Ten sites repeating one story are one source, not ten.
 - **One agent argues the other side.** It can raise objections, lower certainty and ask for more searches. It can't raise certainty.
 - **Failures don't lose work.** Progress is saved after every step, so a stopped run continues where it left off.
+
+## How accurate is it?
+
+We gave the live app eight reports: seven real events with one false statement added to each, and one event that never happened. The correct answers were fixed before the test.
+
+| | Statements | Result |
+|---|---|---|
+| **False or invented** | 9 | **0 confirmed.** 3 contradicted, 1 marked as disputed, 5 left unverified |
+| **True** | 19 | 13 confirmed, 6 left unverified, **0 rejected** |
+
+Two of the eight reports found no evidence at all. We fixed both causes afterwards, but have not repeated the test. Eight reports is a small sample, so this is not an accuracy rate. [Read the method, every result and what failed](docs/evaluation.md).
 
 ## Watchtower and the map
 

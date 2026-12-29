@@ -6,6 +6,8 @@ Draft to paste into the form. Check it against the current official rules and th
 
 **Tagline:** From fragmented reports to evidence-backed intelligence.
 
+**See a finished investigation, no sign-in needed:** https://gos-ip.vercel.app/example
+
 **Try it:** https://gos-ip.vercel.app (choose Continue as guest, then Run the demo investigation)
 
 The live app has a shared daily AI allowance of about 14 investigations. If it is used up, the app says so, keeps the finished stages and lets you resume later. The video shows a full run.
@@ -35,6 +37,15 @@ After approval, **Watchtower** can keep following the incident. The server searc
 
 In one live run, I submitted a report on the 2025 Lisbon funicular crash that wrongly said more than thirty people died. GOS-IP corroborated the crash and contradicted the death toll, citing coverage that reported 15 or 16 deaths.
 
+## Does it work?
+
+I tested it on the live app with eight reports: seven real events with one false statement added to each, and one event that never happened. I fixed the correct answers before running anything, and ran each report once.
+
+- **False or invented statements (9):** none was confirmed. Three were contradicted, one was marked as disputed and five were left unverified.
+- **True statements (19):** 13 were confirmed, six were left unverified and none was rejected.
+
+All six missed true statements came from two reports that found no evidence at all. In one, the agent had restricted its own searches too far. In the other, it kept losing the shared AI allowance to another investigation. I fixed both causes and added automated tests, but have not repeated the eight reports. It is a small sample, not an accuracy rate. The method, every quote and the failures are published in the repository: https://github.com/TeevincsCrypt/gos-ip/blob/main/docs/evaluation.md
+
 ## How I built it
 
 - **Agents:** Groq-hosted `openai/gpt-oss-120b` and `openai/gpt-oss-20b` with strict structured output, and `qwen/qwen3.8-27b` for images.
@@ -49,7 +60,7 @@ The central idea is that **the model proposes and rules decide**. Fixed code che
 
 - Models misread evidence. One counted "16 killed" as support for "more than thirty died". Claims are now tested as worded, and I let the verifier reject misread quotes.
 - A single forum rumour could cancel out an official statement. The rules now weigh both sides and keep the dissenting source visible.
-- Rate limits can pause a run. The app shows the wait instead of appearing frozen.
+- Rate limits can pause a run. The app shows the wait, and investigations take turns so that none is starved.
 
 ## Accomplishments
 

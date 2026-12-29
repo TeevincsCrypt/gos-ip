@@ -93,8 +93,8 @@ export function ReviewPanel({ id, sensitive, onReviewed, update }: { id: string;
   );
 }
 
-export function ReportView({ id, onReviewed }: { id: string; onReviewed: () => void }) {
-  const { data, error, reload } = useLoad<Detail>(`/investigations/${id}`);
+export function ReportView({ id, root = `/investigations/${id}`, onReviewed }: { id: string; root?: string; onReviewed: () => void }) {
+  const { data, error, reload } = useLoad<Detail>(root);
   if (error) return <Notice tone="contra">{error}</Notice>;
   if (!data) return <Loading what="the report" />;
   if (!data.report) return <Notice>No report was saved for this investigation.</Notice>;

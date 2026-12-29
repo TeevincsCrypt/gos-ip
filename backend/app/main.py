@@ -8,6 +8,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from .api.community_routes import public as public_router
 from .api.community_routes import router as community_router
+from .api.example_routes import router as example_router
 from .api.routes import router
 from .api.watch_routes import router as watch_router
 from .config import get_settings
@@ -72,6 +73,7 @@ app.include_router(router)
 app.include_router(watch_router)
 app.include_router(community_router)
 app.include_router(public_router)
+app.include_router(example_router)
 
 
 @app.get("/health")
