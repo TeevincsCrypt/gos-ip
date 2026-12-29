@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from ..schemas.agents import SearchPlan, SourceMappingOutput
 from ..services.independence import assign_groups, content_hash, domain_of, normalize_url
+from ..services.llm import LLMError
 from ..tools.search import SearchError, get_search_provider
 from ..tools.source_fetcher import FetchError, fetch_page
 from .base import AgentContext, AgentResult, claims_block, relevant_passages, report_block, untrusted
@@ -13,7 +14,8 @@ PLAN = """You are the Source Agent of an incident investigation system. Write 3 
 independent reporting and official statements about this incident. Use place names, the event type and the date when known.
 Include one query aimed at official bodies (emergency services, authorities). Include one query that tests the
 most serious or least certain claim. Do not search for private individuals.
-Use neutral wording, so that contradicting reports are found as readily as supporting ones."""
+Use neutral wording, so that contradicting reports are found as readily as supporting ones.
+Write plain words only: no quotation marks and no operators such as site: or OR."""
 
 MAP = """You are the Source Agent of an incident investigation system. For each retrieved source, decide whether it is
 about the same incident, and link its statements to the claims.
@@ -40,6 +42,12 @@ def _flat(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" .\"'").lower()
 
 
+def plain(query: str) -> str:
+    """Models like to add search operators, and one site: filter is enough to hide every source."""
+    q = re.sub(r"(?<!\w)-?(?:site|inurl|intitle|intext|filetype|before|after):\S+|\b(?:OR|AND)\b", " ", query)
+    return re.sub(r"\s+", " ", re.sub(r'["“”()]', " ", q)).strip()
+
+
 def quote_is_genuine(quote: str, text: str) -> bool:
     q = _flat(quote)
     return len(q) >= 12 and q in _flat(text)
@@ -53,6 +61,7 @@ def next_number(items: list[dict]) -> int:
 async def retrieve(queries: list[str], state: dict, ctx: AgentContext, *, options: list[dict] | None = None,
                    seen: set[str] = frozenset(), stats: dict | None = None) -> list[dict]:
     """Search, drop URLs already held or `seen`, then fetch each underlying page."""
+    queries = [plain(q) or q for q in queries]
     mode = state["report"]["data_mode"]
     provider = get_search_provider(mode)
     known = {normalize_url(s["url"]) for s in state.get("sources", [])} | seen
@@ -105,14 +114,15 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext, *, option
     return [s for s in await asyncio.gather(*(load(i, r) for i, r in enumerate(picked))) if s["text"]]
 
 
-async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[list[dict], list[dict], int]:
-    """Returns (all sources, new evidence, rejected quote count)."""
+async def map_sources(new: list[dict], state: dict, ctx: AgentContext, *, claims: list[dict] | None = None,
+                      read: list[dict] | None = None) -> tuple[list[dict], list[dict], int]:
+    """Returns (all sources, new evidence, rejected quote count). `claims` and `read` narrow what the model is asked about."""
     if not new:
         return state.get("sources", []), [], 0
-    claims = state["claims"]
+    claims = claims or state["claims"]
     blocks = "\n\n".join(
         f"SOURCE {s['key']} | {s['publisher'] or s['domain']} | published {s['published_at'] or 'unknown'}\n"
-        + untrusted(f"{s['title']}\n{relevant_passages(s['text'], claims)}") for s in new)
+        + untrusted(f"{s['title']}\n{relevant_passages(s['text'], claims)}") for s in read or new)
     out = await ctx.llm.structured(
         SourceMappingOutput, MAP,
         f"REPORT\n{report_block(state['report'])}\n\nCLAIMS\n{claims_block(claims)}\n\n{blocks}", ctx.usage,
@@ -120,7 +130,7 @@ async def map_sources(new: list[dict], state: dict, ctx: AgentContext) -> tuple[
 
     by_key, claim_keys = {s["key"]: s for s in new}, {c["key"] for c in claims}
     for a in out.sources:
-        if a.source_key in by_key:
+        if a.source_key in by_key and not read:  # a second look does not re-judge the sources
             by_key[a.source_key].update(source_type=a.source_type, same_incident=a.same_incident,
                                         attributed_origin=a.attributed_origin)
     sources = assign_groups([*state.get("sources", []), *new])
@@ -176,7 +186,23 @@ async def run(state: dict, ctx: AgentContext) -> AgentResult:
                               f"QUESTIONS\n" + "\n".join(state.get("questions", [])), ctx.usage, fast=True, max_tokens=1200)
         queries = plan.queries[:3]
     new = await retrieve(queries, base, ctx)
+    if not new and not followup:  # nothing at all: try once more in the report's own words, so a poor query is not taken for silence
+        event = next((c["text"] for c in state["claims"] if c.get("claim_type") == "event"), None)
+        queries = [*queries, (event or f"{state['report']['category']} {state['report'].get('location') or ''}")[:200]]
+        new = await retrieve(queries[-1:], base, ctx)
     sources, evidence, rejected = await map_sources(new, base, ctx)
+    # A quote is often filed under one claim although it settles others too, so claims left empty get one more look.
+    held = {e["claim_key"] for e in [*base["evidence"], *evidence] if e.get("source_key")}
+    empty = [c for c in state["claims"] if c["key"] not in held]
+    related = [s for s in new if s["same_incident"] == "yes"]
+    if empty and related:
+        try:
+            sources, more, bad = await map_sources(new, {**base, "evidence": [*base["evidence"], *evidence]}, ctx, claims=empty, read=related)
+            evidence, rejected = [*evidence, *more], rejected + bad
+        except LLMError as e:
+            ctx.record("second_look", ", ".join(c["key"] for c in empty), False, str(e))
+        else:
+            ctx.record("second_look", ", ".join(c["key"] for c in empty), True, f"{len(more)} more evidence link(s)")
     groups = len({s["independence_group"] for s in sources})
     note = f"; rejected {rejected} link(s) whose quote was not found in the source" if rejected else ""
     return AgentResult(

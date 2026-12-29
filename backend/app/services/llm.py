@@ -60,6 +60,25 @@ class GroqLLM:
         self.settings = s
         # The SDK needs a non-empty key to construct; a missing key is reported on first use.
         self.client = groq.AsyncGroq(api_key=s.groq_api_key or "missing", timeout=s.llm_timeout_s, max_retries=0)
+        self._turns: dict[str, asyncio.Lock] = {}
+
+    async def _send(self, model: str, usage: Usage, **request):
+        """One request at a time per model, first come first served.
+
+        A caller waiting for the shared per-minute allowance keeps its turn. Otherwise a second investigation can take
+        the allowance each time it returns, and the first one never gets through.
+        """
+        async with self._turns.setdefault(model, asyncio.Lock()):
+            for attempt in range(self.MAX_CALLS):
+                try:
+                    return await self.client.chat.completions.create(model=model, **request)
+                except groq.RateLimitError as e:
+                    wait = _retry_after(e)
+                    if wait > self.MAX_WAIT_S or attempt == self.MAX_CALLS - 1:
+                        raise
+                    if usage.on_wait and wait >= 5:
+                        await usage.on_wait(f"waiting {wait:.0f} s for Groq's per-minute token limit")
+                    await asyncio.sleep(wait + 0.5)
 
     def _alternate(self, model: str) -> str | None:
         s = self.settings
@@ -77,8 +96,8 @@ class GroqLLM:
         exhausted: dict[str, float] = {}  # model -> seconds until its daily limit eases
         for attempt in range(self.MAX_CALLS):
             try:
-                resp = await self.client.chat.completions.create(
-                    model=model, messages=messages, max_completion_tokens=max_tokens,
+                resp = await self._send(
+                    model, usage, messages=messages, max_completion_tokens=max_tokens,
                     temperature=0.2, reasoning_effort=effort,
                     response_format={"type": "json_schema", "json_schema": {
                         "name": output.__name__, "strict": True, "schema": strict_schema(output)}})
@@ -96,18 +115,15 @@ class GroqLLM:
             except groq.RateLimitError as e:
                 wait = _retry_after(e)
                 last = f"Groq rate limit on {model}"
-                if wait > self.MAX_WAIT_S:
-                    exhausted[model] = wait
-                    alt = self._alternate(model)
-                    if not alt or alt in exhausted:
-                        raise LLMError("The app's daily AI limit is used up. Capacity returns gradually, "
-                                       f"starting in about {_duration(min(exhausted.values()))}.") from e
-                    log.warning("%s: switching to %s", last, alt)
-                    model = alt
-                else:
-                    if usage.on_wait and wait >= 5:
-                        await usage.on_wait(f"waiting {wait:.0f} s for Groq's per-minute token limit")
-                    await asyncio.sleep(wait + 0.5)
+                if wait <= self.MAX_WAIT_S:
+                    raise LLMError(f"model call failed after {self.MAX_CALLS} attempts: {last}") from e
+                exhausted[model] = wait
+                alt = self._alternate(model)
+                if not alt or alt in exhausted:
+                    raise LLMError("The app's daily AI limit is used up. Capacity returns gradually, "
+                                   f"starting in about {_duration(min(exhausted.values()))}.") from e
+                log.warning("%s: switching to %s", last, alt)
+                model = alt
             except groq.BadRequestError as e:
                 last = f"Groq rejected the request: {str(e)[:300]}"
                 if "json_validate_failed" not in str(e):
