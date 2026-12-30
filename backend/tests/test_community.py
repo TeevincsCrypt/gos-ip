@@ -7,7 +7,7 @@ import psycopg
 import pytest
 from PIL import ExifTags, Image
 
-from app.agents.community_agent import blames, mixes_hurt_and_dead, place_query, read
+from app.agents.community_agent import blames, mixes_hurt_and_dead, place_query, read, borrowed
 from app.config import get_settings
 from app.main import app
 from app.orchestration.intake import Intake
@@ -300,6 +300,19 @@ async def test_accusations_are_not_repeated(api, crowd):
     api.llm.CommunityOutput = lambda _: A.CommunityOutput(summary="The sender saw smoke. They say the owner is to be blamed.", about_incident="yes",
                                                           geocoding_query=None, search_queries=[], links=[])
     assert (await read(c, [], state, AgentContext(api.llm, get_settings())))["summary"] == "The sender saw smoke. A part about who is to blame was left out."
+
+
+def test_our_report_is_not_put_in_the_senders_mouth():
+    """Seen live: the sender said the towers stood, and the summary said they reported the towers had collapsed."""
+    report = {"title": "Fire at Notre-Dame cathedral", "location": "Notre-Dame, Paris, France",
+              "description": "A large fire broke out at Notre-Dame cathedral in Paris on the evening of 15 April 2019, and the spire collapsed. "
+                             "A forwarded message says that both bell towers collapsed too."}
+    claims = [{"text": "Both bell towers collapsed, according to a forwarded message."}]
+    body = "Account (passed on from someone else): The two bell towers were still standing after the fire.\nPlace given: Notre-Dame, Paris"
+    bad = ("The sender reports a large fire at Notre-Dame cathedral in Paris, stating it occurred on the evening of 15 April 2019, that the spire "
+           "collapsed, and that both bell towers collapsed according to a forwarded message.")
+    assert borrowed(bad, body, report, claims)
+    assert not borrowed("The sender reports that the two bell towers were still standing after the fire at Notre-Dame cathedral in Paris.", body, report, claims)
 
 
 def test_hurt_is_not_dead():

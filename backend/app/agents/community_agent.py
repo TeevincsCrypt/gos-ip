@@ -11,7 +11,8 @@ from .source_agent import quote_is_genuine
 
 SYSTEM = """You are the Community Agent of an incident investigation system. An anonymous person sent an account, possibly with
 pictures or a video, about the incident below. Nobody has verified it.
-- summary: at most 60 words, neutral, worded as what the sender reports ("The sender reports ..."). Never name or describe a
+- summary: at most 60 words, neutral, worded as what the sender reports ("The sender reports ..."). Only what COMMUNITY MATERIAL
+  says. REPORT and CLAIMS were written by other people: never repeat them as the sender's words, above all when the sender disagrees. Never name or describe a
   person so that they could be recognised, and never say who is suspected,
   accused, detained or to blame, or that police took someone away. Leave such parts out.
 - about_incident: whether the material is about this incident. "uncertain" when it could be any similar event.
@@ -34,6 +35,17 @@ def blames(text: str) -> bool:
 def mixes_hurt_and_dead(quote: str, claim: str) -> bool:
     """"16 hurt" says nothing for or against "16 died", whatever the model thinks."""
     return any(a.search(quote) and not b.search(quote) and b.search(claim) and not a.search(claim) for a, b in ((HURT, DIED), (DIED, HURT)))
+
+
+def words_of(text: str) -> set[str]:
+    return set(re.findall(r"\d+|[^\W\d_]{4,}", text.lower()))
+
+
+def borrowed(summary: str, body: str, report: dict, claims: list[dict]) -> bool:
+    """True when the summary puts words from our own report in the sender's mouth. The incident's name and place are only context."""
+    ours = words_of(" ".join([report.get("description") or "", *(c["text"] for c in claims)]))
+    known = words_of(f"{body} {report.get('title') or ''} {report.get('location') or ''} sender reports")
+    return len((words_of(summary) & ours) - known) >= 3
 
 
 def place_query(proposed: str | None, place: str | None, location: str | None) -> str | None:
@@ -68,7 +80,10 @@ async def read(c: dict, files: list[dict], state: dict, ctx: AgentContext) -> di
             continue
         seen.add(x.claim_key)
         links.append({"claim_key": x.claim_key, "stance": "related" if mixes_hurt_and_dead(x.quote, claims[x.claim_key]) else x.stance, "quote": x.quote, "origin": origin})
-    sentences = re.split(r"(?<=[.!?])\s+", out.summary.strip())
+    summary = out.summary.strip()
+    if borrowed(summary, body, state["report"], state["claims"]):
+        summary = "The automatic summary mixed in the original report, so it is not shown. Read the sender's account in the Community tab."
+    sentences = re.split(r"(?<=[.!?])\s+", summary)
     fair = " ".join(x for x in sentences if not blames(x))
     accusing = any(blames(x) for x in sentences)
     if accusing:
