@@ -16,16 +16,27 @@ The report says that a large explosion near Central Market damaged several build
 
 The files are in `backend/app/demo`. They hold inputs only. Search runs over this small set instead of the web, and the agents produce every finding when you start a run, so wording and some statuses vary.
 
-## Video script (about 3 minutes)
+## Demo video (4 minutes 29 seconds)
 
-1. **0:00 Landing page.** The problem: reports are partial, copied and contradictory.
-2. **0:20 Start the demo.** Read the report aloud. Point out the synthetic data label.
-3. **0:40 Activity.** Show agents finishing. Open the Source Agent's tool calls. Point to the copied story marked "Not independent".
-4. **1:15 The reviewer.** Show its objections and the second search round.
-5. **1:40 Report.** Compare the corroborated explosion with the contradicted deaths and bomb claims. Open "How this was rated".
-6. **2:15 Evidence graph.** Click a contradicted claim, then its source.
-7. **2:40 Human review.** Approve the report.
-8. **2:50 Close.** LangGraph checkpoints, Groq models, and what the system does not claim.
+The walkthrough was recorded with Playwright on the live app on 30 December 2026. It uses a real event, the Notre-Dame fire of 2019, with one false statement added on purpose. It does not use the fictional case above.
+
+| Time | What it shows |
+|---|---|
+| 0:00 | The problem, and what each of the six agents does. The messages in this opening are invented, and labelled so |
+| 0:30 | Guest sign-in and a new report, which wrongly says that both bell towers collapsed |
+| 0:57 | The agents at work, their searches, and the reviewer sending the Source Agent back |
+| 1:32 | The report: three claims corroborated, the false one contradicted by four independent sources |
+| 1:57 | Evidence graph, then approval by a person |
+| 2:11 | A community evidence link, the form, and the owner's decision |
+| 2:40 | Watchtower: the first check finds nothing important |
+| 3:05 | Version history, map and filters |
+| 3:28 | Dashboard, search, and the public example |
+| 3:46 | Accuracy test results, with their limits |
+| 4:11 | Close |
+
+A shorter cut (2 minutes 54 seconds) leaves out the scenes from 2:11 to 3:46.
+
+What was edited: waits are shortened, and long ones are labelled on screen. The scenes from 2:11 to 3:28 come from a second run of the same report, in an account that holds more investigations. The community report is our own demo entry and says so. The voice is synthetic (Sarvam AI). The music and sounds were made for this video.
 
 ## A real case to show as well
 
