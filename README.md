@@ -4,7 +4,7 @@
 
 When something happens, the first reports are partial, copied from each other and often wrong. GOS-IP takes one of those reports and checks it. AI agents split it into separate claims, look for independent sources, and show which claims hold up, which don't, and why. A person makes the final decision.
 
-**[Open the live app](https://gos-ip.vercel.app)** · [Architecture](docs/architecture.md) · [The agents](docs/agent-workflows.md) · [Demo scenario](docs/demo-scenario.md) · [Deployment](docs/deployment.md)
+**[Open the live app](https://gos-ip.vercel.app)** · **[Watch the demo video](https://youtu.be/tDJK3jnkLlg)** · [Architecture](docs/architecture.md) · [The agents](docs/agent-workflows.md) · [Demo scenario](docs/demo-scenario.md) · [Deployment](docs/deployment.md)
 
 ![The GOS-IP home page](docs/screenshots/landing.png)
 

@@ -18,6 +18,8 @@ The files are in `backend/app/demo`. They hold inputs only. Search runs over thi
 
 ## Demo video (4 minutes 29 seconds)
 
+**[Watch it on YouTube](https://youtu.be/tDJK3jnkLlg)**
+
 The walkthrough was recorded with Playwright on the live app on 30 December 2026. It uses a real event, the Notre-Dame fire of 2019, with one false statement added on purpose. It does not use the fictional case above.
 
 | Time | What it shows |

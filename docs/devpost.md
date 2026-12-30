@@ -12,6 +12,8 @@ Draft to paste into the form. Check it against the current official rules and th
 
 The live app has a shared daily AI allowance of about 14 investigations. If it is used up, the app says so, keeps the finished stages and lets you resume later. The video shows a full run.
 
+**Video:** https://youtu.be/tDJK3jnkLlg
+
 **Code:** https://github.com/TeevincsCrypt/gos-ip
 
 ## Inspiration
