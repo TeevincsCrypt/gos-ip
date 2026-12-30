@@ -16,6 +16,7 @@ List what the new pages add that the known claims and earlier findings do not al
 - category: DEVELOPMENT for something that happened after the incident (an inquiry opened, a site reopened, a new figure).
   CORRECTION when a page says that earlier published information was wrong. NEW_INFORMATION for any other new fact about the incident.
 - statement: one self-contained sentence, worded as what the source reports. No names of private individuals, and nobody, person or company, as suspected, accused, charged or to blame.
+  Keep a relative date in the source's own words ("this December") unless the page itself gives the year. Never use today's year to fill it in.
 - quote: copied character for character from that page, one sentence or less, and enough to back the statement by itself.
 - claim_key: the claim it bears on, else null.
 - significance: "major" only if it changes what a reader would conclude about what happened, where, when, why or how badly,

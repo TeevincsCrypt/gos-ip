@@ -21,6 +21,22 @@ def domain_of(url: str) -> str:
     return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
+_MONTHS = "january february march april may june july august september october november december".split()
+_URL_DATE = re.compile(r"/((?:19|20)\d\d)[/-]?(" + "|".join(rf"{m}|{m[:3]}" for m in _MONTHS) + r"|0[1-9]|1[0-2])(?=[/-]|\d\d(?!\d))", re.I)
+
+
+def publication_date(url: str, stated: str | None) -> str | None:
+    """The stated date, unless the page's own address gives a clearly different month. Then the date is unknown, not guessed.
+
+    Pages and search services often report when a page was last changed or read as the date it was published.
+    """
+    m, d = _URL_DATE.search(urlsplit(url).path), re.match(r"(\d{4})-(\d\d)", stated or "")
+    if not m or not d:
+        return stated
+    month = int(m[2]) if m[2].isdigit() else next(i for i, name in enumerate(_MONTHS, 1) if name.startswith(m[2].lower()[:3]))
+    return stated if abs(int(d[1]) * 12 + int(d[2]) - int(m[1]) * 12 - month) <= 1 else None
+
+
 def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 

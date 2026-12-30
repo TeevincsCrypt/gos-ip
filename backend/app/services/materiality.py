@@ -55,6 +55,11 @@ def published(s: dict) -> datetime | None:
         return None
 
 
+def invented_year(statement: str, s: dict) -> bool:
+    """A year that neither the page, its title nor its address contains was worked out, not read."""
+    return bool(set(re.findall(r"\b(?:19|20)\d\d\b", statement)) - set(re.findall(r"(?:19|20)\d\d", f"{s['title']} {s['text']} {s.get('url') or ''}")))
+
+
 def source_factors(s: dict, known_groups: set[str]) -> list[str]:
     when = published(s)
     return [f"{s['key']} is {'an' if s['source_type'] in ('official', 'other') else 'a'} {s['source_type']} source"
@@ -200,7 +205,8 @@ def proposed_findings(items: list[dict], before: dict, after: dict, new_keys: se
     out, dropped, withheld = [], 0, []
     for x in items:
         s = src.get(x["source_key"])
-        if not s or s["same_incident"] != "yes" or not genuine(x["quote"], f"{s['title']}\n{s['text']}") or repeats(x["statement"], known) or known_figure(x["statement"], quotes):
+        if not s or s["same_incident"] != "yes" or not genuine(x["quote"], f"{s['title']}\n{s['text']}") or repeats(x["statement"], known) or known_figure(x["statement"], quotes) \
+                or invented_year(x["statement"], s):
             dropped += 1
             continue
         if accuses(x["statement"]):

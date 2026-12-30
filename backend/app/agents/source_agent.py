@@ -4,7 +4,7 @@ import re
 from datetime import datetime, timezone
 
 from ..schemas.agents import SearchPlan, SourceMappingOutput
-from ..services.independence import assign_groups, content_hash, domain_of, normalize_url
+from ..services.independence import assign_groups, content_hash, domain_of, normalize_url, publication_date
 from ..services.llm import LLMError
 from ..tools.search import SearchError, get_search_provider
 from ..tools.source_fetcher import FetchError, fetch_page
@@ -106,7 +106,7 @@ async def retrieve(queries: list[str], state: dict, ctx: AgentContext, *, option
         text = (page.get("text") or r["snippet"])[:8000]
         return {"key": f"S{first + i}", "title": page.get("title") or r["title"], "url": r["url"],
                 "domain": domain_of(r["url"]), "publisher": page.get("publisher"),
-                "published_at": page.get("published_at") or r["published_at"],
+                "published_at": publication_date(r["url"], page.get("published_at") or r["published_at"]),
                 "retrieved_at": datetime.now(timezone.utc).isoformat(), "text": text,
                 "content_hash": content_hash(text), "links": page.get("links", [])[:200],
                 "page_retrieved": bool(page), "synthetic": mode == "synthetic_demo",

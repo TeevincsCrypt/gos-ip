@@ -1,6 +1,7 @@
 """Precision, conflicts and materiality rules, without a database."""
 from datetime import datetime
 
+from app.services.independence import publication_date
 from app.services import geography as g
 from app.services.materiality import proposed_findings, repeats, settle_verdicts, timeline_findings
 
@@ -51,6 +52,21 @@ def test_old_news_is_not_called_a_development():
             "claim_key": None, "significance": "major", "sensitive": False}
     kept, dropped, _ = proposed_findings([item, item], _state([]), _state([s]), {"S2"}, [], lambda q, t: q in t)
     assert dropped == 1 and kept[0]["category"] == "NEW_INFORMATION" and "published before" in " ".join(kept[0]["factors"])
+
+
+def test_a_year_the_page_never_gives_is_not_reported():
+    """Seen live: a 2025 page said "this December", its stated date was wrong, and the finding said December 2026."""
+    url = "https://www.fairfield.edu/news/press-releases/2025/february/recovery.html"
+    assert publication_date(url, "2026-12-27") is None and publication_date(url, "2025-02-20") == "2025-02-20"
+    assert publication_date("https://www.france24.com/en/20190418-tribute", "2019-04-18") == "2019-04-18"
+    assert publication_date("https://www.france24.com/en/20190418-tribute", "2026-12-01") is None
+    assert publication_date("https://example.org/article/201912345", "2026-12-01") == "2026-12-01"
+    s = {"key": "S2", "source_type": "official", "same_incident": "yes", "page_retrieved": True, "independence_group": "S2", "title": "T", "url": url,
+         "text": "This December, the cathedral reopened after a five-year project.", "published_at": None, "dependency_reason": None}
+    item = {"category": "DEVELOPMENT", "statement": "The cathedral reopened in December 2026.", "source_key": "S2",
+            "quote": "This December, the cathedral reopened", "claim_key": None, "significance": "major", "sensitive": False}
+    kept, dropped, _ = proposed_findings([item, {**item, "statement": "The cathedral reopened this December."}], _state([]), _state([s]), {"S2"}, [], lambda q, t: q in t)
+    assert dropped == 1 and [k["statement"] for k in kept] == ["The cathedral reopened this December."]
 
 
 def test_a_verdict_cannot_move_without_new_evidence():
